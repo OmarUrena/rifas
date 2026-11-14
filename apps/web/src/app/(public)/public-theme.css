@@ -22,14 +22,14 @@
 }
 .public-app ::selection { background: var(--accent); color: #261900; }
 .public-app h1, .public-app h2, .public-app h3 {
-  font-family: var(--font-editorial), Georgia, serif;
-  font-weight: 500;
+  font-family: var(--font-interface), Arial, sans-serif;
+  font-weight: 700;
   letter-spacing: -.025em;
   line-height: 1.2;
 }
 .public-app h1 { font-size: clamp(2.25rem, 4.2vw, 3.5rem); }
 .public-app h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
-.public-app h1 em, .public-app h2 em { font-style: italic; font-weight: 400; }
+.public-app h1 em, .public-app h2 em { font-style: normal; font-weight: inherit; }
 .public-app .container { width: min(calc(100% - 96px), 1264px); }
 .public-app .eyebrow { font-family: var(--font-interface), Arial, sans-serif; }
 .public-app .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .12em; }
@@ -42,7 +42,7 @@
 .public-app .environment-note { background: #181c1f; border-color: var(--line); color: var(--muted); padding-block: 9px; }
 .public-app .environment-note strong { color: var(--mint); }
 .public-app .home-intro { display: grid; grid-template-columns: 1.5fr 1fr; align-items: end; gap: 64px; padding-block: 48px 32px; }
-.public-app .home-intro h1 { margin-bottom: 0; font-weight: 600; line-height: 1.12; }
+.public-app .home-intro h1 { margin-bottom: 0; line-height: 1.12; }
 .public-app .home-intro-description { max-width: 400px; justify-self: end; }
 .public-app .home-intro-description p { font-size: 15px; margin-bottom: 8px; }
 .public-app .home-intro .text-link { font-size: 12px; }
@@ -101,7 +101,7 @@
 .public-app .steps h3 { font-size: 24px; }
 .public-app .steps p { font-size: 14px; }
 .public-app .footer { background: var(--recessed); border-color: #ffffff0a; padding-block: 40px; }
-.public-app .footer strong { font-family: var(--font-editorial), Georgia, serif; color: var(--accent); font-size: 25px; }
+.public-app .footer strong { font-family: var(--font-interface), Arial, sans-serif; font-weight: 700; color: var(--accent); font-size: 25px; }
 .public-app .footer-inner { font-size: 12px; }
 .public-app .page-heading { padding-block: 48px 32px; }
 .public-app .page-heading h1 { margin-bottom: 16px; }

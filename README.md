@@ -3,6 +3,8 @@
 Identidad visible: **Bernal Sorteos**. El kit del propietario se integra en el
 encabezado, pie, administración e iconos del navegador. Uso de archivos y
 alcance en [ADR 0040](docs/decisions/0040-bernal-sorteos-web-brand.md).
+La web pública usa Plus Jakarta Sans, con títulos en negrita y carga local de
+una única familia; ver [ADR 0041](docs/decisions/0041-plus-jakarta-public-typography.md).
 
 ## Despliegue de la API en Vercel
 

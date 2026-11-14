@@ -1,5 +1,10 @@
 # Cambios de frontend
 
+## Tipografía Plus Jakarta Sans — 2026-11-14
+
+- Fuente pública unificada: títulos en negrita 700, énfasis sin cursiva y textos/controles con la familia local existente.
+- Playfair Display deja de importarse en el layout público. Evidencia y alcance en ADR 0041.
+
 ## Identidad Bernal Sorteos — 2026-11-14
 
 - Logo horizontal en encabezado y pie, isotipo en administración e iconos nativos del navegador desde el kit proporcionado por el propietario.

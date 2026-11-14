@@ -12,6 +12,11 @@ para el icono Apple. Las vistas previas del ZIP no son recursos de la web.
 No hay variables nuevas, cambios de API ni migraciones. Ver
 [ADR 0040](../../docs/decisions/0040-bernal-sorteos-web-brand.md).
 
+La tipografía pública es **Plus Jakarta Sans**, con títulos en peso 700 y
+énfasis de títulos sin cursiva. Playfair Display ya no se carga; el texto del
+logotipo sigue siendo parte del SVG. Ver
+[ADR 0041](../../docs/decisions/0041-plus-jakarta-public-typography.md).
+
 ## Funcionalidad integrada
 
 Etapa 2 de ajustes: progreso público genérico desde `progressPercent` de API,

@@ -32,9 +32,11 @@ del ejemplo. Tampoco su selección/regeneración de números previa a la orden.
 
 ## Tipografía
 
-Playfair Display variable normal/cursiva para títulos editoriales. Plus Jakarta
-Sans variable para navegación, texto, formularios y cifras. Precios y cantidades
-usan cifras tabulares. Los archivos y sus licencias SIL OFL proceden de
+Actualización aprobada el 2026-11-14 para Bernal Sorteos: Plus Jakarta Sans
+variable para títulos (peso 700), navegación, texto, formularios y cifras.
+Los énfasis de títulos conservan el color de acento y usan estilo normal.
+Playfair Display deja de cargarse; sus archivos se conservan como referencia
+histórica. Precios y cantidades usan cifras tabulares. Los archivos y sus licencias SIL OFL proceden de
 `google/fonts` y se sirven con `next/font/local`; el navegador y el build no
 dependen de Google Fonts remoto.
 

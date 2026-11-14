@@ -1,5 +1,10 @@
 # Changelog
 
+## Tipografía pública Plus Jakarta Sans — 2026-11-14
+
+- Títulos públicos en Plus Jakarta Sans peso 700, con énfasis sin cursiva para acompañar la identidad Bernal Sorteos.
+- Retirada la carga de Playfair Display; se reutiliza la fuente local existente de textos y controles. Sin cambios de contrato, datos ni variables. Ver ADR 0041.
+
 ## Identidad Bernal Sorteos — 2026-11-14
 
 - Logo horizontal SVG del propietario en encabezado/pie y B independiente en acceso y panel administrativo; tamaños adaptados a móvil y texto alternativo accesible.
