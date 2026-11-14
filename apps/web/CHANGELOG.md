@@ -1,5 +1,10 @@
 # Cambios de frontend
 
+## Identidad Bernal Sorteos — 2026-11-14
+
+- Logo horizontal en encabezado y pie, isotipo en administración e iconos nativos del navegador desde el kit proporcionado por el propietario.
+- Nombre y metadatos coherentes; SVG sin dependencias de fuentes, dimensiones reservadas y tamaños responsive. Ver ADR 0040.
+
 ## Ajustes de negocio — Etapa 2 — 2026-11-08
 
 - Alta con rango fijo de cinco cifras y objetivo privado; edición OWNER del objetivo independiente del bloqueo general y con reintentos idempotentes.

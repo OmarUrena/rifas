@@ -1,5 +1,11 @@
 # Changelog
 
+## Identidad Bernal Sorteos — 2026-11-14
+
+- Logo horizontal SVG del propietario en encabezado/pie y B independiente en acceso y panel administrativo; tamaños adaptados a móvil y texto alternativo accesible.
+- Nombre público y títulos del navegador actualizados; favicon ICO, SVG simplificado e icono Apple del kit mediante convenciones de Next.js.
+- Procedencia y uso en ADR 0040; sin cambios de contrato, datos, variables ni despliegue.
+
 ## Diagnóstico de validación de comprobantes — 2026-11-14
 
 - Fallos de arranque, ejecución, timeout y protocolo del worker devuelven `503 RECEIPT_VALIDATION_UNAVAILABLE`; `422 INVALID_RECEIPT` queda para archivos rechazados explícitamente. Se espera la terminación del worker antes de devolver la respuesta y liberar capacidad.

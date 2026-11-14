@@ -16,7 +16,6 @@
 
 .public-app[data-public-theme='red'] ::selection { background: var(--gold-fill); color: #ffffff; }
 .public-app[data-public-theme='red'] .header { border-color: #c9182433; }
-.public-app[data-public-theme='red'] .brand > svg { border-color: #c9182480; }
 .public-app[data-public-theme='red'] .environment-note,
 .public-app[data-public-theme='red'] .soft-section { background: var(--surface); }
 .public-app[data-public-theme='red'] .hero { border-color: #c9182450; }

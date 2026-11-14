@@ -1,5 +1,19 @@
 # App Sorteos — frontend integrado M4
 
+## Identidad Bernal Sorteos
+
+`BrandLogo` usa el SVG horizontal blanco en encabezado/pie y el isotipo B en
+administración. Los originales utilizados y la variante para fondo claro están
+en `public/brand/`; no requieren fuentes externas. `src/app/favicon.ico`,
+`icon.svg` y `apple-icon.png` configuran pestañas, favoritos y accesos en iOS
+mediante la convención nativa de Next.js. Se conserva el PNG de 256 px del kit
+para el icono Apple. Las vistas previas del ZIP no son recursos de la web.
+
+No hay variables nuevas, cambios de API ni migraciones. Ver
+[ADR 0040](../../docs/decisions/0040-bernal-sorteos-web-brand.md).
+
+## Funcionalidad integrada
+
 Etapa 2 de ajustes: progreso público genérico desde `progressPercent` de API,
 sin barra si falta objetivo. Nuevas rifas configuran rango 00000..99999; el
 servidor genera boletos al pre-reservar. El editor tiene una acción OWNER de

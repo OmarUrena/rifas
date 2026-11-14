@@ -40,7 +40,7 @@
 .admin-app .admin-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100dvh; }
 .admin-app .admin-sidebar { background: #112139; color: #d4dfef; height: 100dvh; position: sticky; top: 0; display: flex; flex-direction: column; padding: 28px 18px 20px; }
 .admin-app .admin-brand { display: inline-flex; gap: 11px; align-items: center; color: #fff; font-size: 18px; font-weight: 650; text-decoration: none; letter-spacing: -.03em; }
-.admin-app .admin-brand-mark { display: grid; place-items: center; width: 35px; height: 35px; background: #356cdb; border-radius: 9px; font-size: 12px; font-weight: 700; letter-spacing: -.04em; flex-shrink: 0; }
+.admin-app .admin-brand { min-height: 44px; }
 .admin-app .admin-brand small { display: block; color: #a7b8d0; font-weight: 400; font-size: 11px; letter-spacing: .02em; margin-top: 1px; }
 .admin-app .admin-sidebar-body { display: flex; flex: 1; min-height: 0; flex-direction: column; margin-top: 42px; }
 .admin-app .admin-nav-label { color: #8ea5c5; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; padding-inline: 12px; margin-bottom: 12px; }

@@ -1,5 +1,9 @@
 # App Sorteos — paquete de implementación progresiva para Codex
 
+Identidad visible: **Bernal Sorteos**. El kit del propietario se integra en el
+encabezado, pie, administración e iconos del navegador. Uso de archivos y
+alcance en [ADR 0040](docs/decisions/0040-bernal-sorteos-web-brand.md).
+
 ## Despliegue de la API en Vercel
 
 ### Comprobantes: `STORAGE_UNAVAILABLE`

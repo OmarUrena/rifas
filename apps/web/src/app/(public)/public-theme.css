@@ -31,13 +31,10 @@
 .public-app h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
 .public-app h1 em, .public-app h2 em { font-style: italic; font-weight: 400; }
 .public-app .container { width: min(calc(100% - 96px), 1264px); }
-.public-app .eyebrow, .public-app .brand-caption { font-family: var(--font-interface), Arial, sans-serif; }
+.public-app .eyebrow { font-family: var(--font-interface), Arial, sans-serif; }
 .public-app .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .12em; }
 .public-app .header { background: var(--recessed); border-color: #d6af601a; }
 .public-app .header-inner { min-height: 80px; }
-.public-app .brand { color: var(--accent); font-family: var(--font-editorial), Georgia, serif; font-size: 26px; font-weight: 600; }
-.public-app .brand > svg { width: 32px; height: 32px; padding: 5px; border: 1px solid #d6af604d; border-radius: 4px; }
-.public-app .brand-caption { color: var(--muted); font-size: 8px; font-weight: 500; letter-spacing: .16em; }
 .public-app .desktop-nav { gap: 40px; font-size: 12px; }
 .public-app .desktop-nav a { border-bottom: 1px solid transparent; }
 .public-app .desktop-nav a[aria-current='page'] { border-color: var(--gold-fill); }
@@ -172,8 +169,6 @@
 @media (max-width: 767px) {
   .public-app .container { width: calc(100% - 40px); }
   .public-app .header-inner { min-height: 72px; }
-  .public-app .brand { font-size: 23px; }
-  .public-app .brand-caption { font-size: 7px; }
   .public-app .mobile-menu { background: var(--surface); left: -20px; right: -20px; }
   .public-app .environment-note { padding-block: 9px; }
   .public-app .environment-note .container { gap: 4px; }
