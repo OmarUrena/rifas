@@ -1,5 +1,11 @@
 # Contrato REST compartido — App Sorteos / API v1
 
+Topología 2026-11-15: `apps/web` y `apps/admin` se despliegan por separado y
+consumen la misma API. No cambian endpoints, esquemas, estados ni OpenAPI. Login
+y BFF administrativos `/admin/auth/*` y `/admin/api/*` pertenecen al origen del
+panel; `WEB_ORIGIN` en ese proyecto debe ser su dominio. La web conserva su
+proxy público `/api/v1/*` y sesión invitada. Ver [ADR 0042](decisions/0042-separate-admin-app.md).
+
 Corrección operativa 2026-11-14, OpenAPI 0.12.1: `POST /orders` distingue
 422 `INVALID_RECEIPT` (archivo rechazado) de 503 `RECEIPT_VALIDATION_UNAVAILABLE`
 (fallo de arranque, ejecución, tiempo o protocolo del worker). Este último mantiene

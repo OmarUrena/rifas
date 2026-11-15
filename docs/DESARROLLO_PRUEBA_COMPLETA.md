@@ -4,7 +4,7 @@ La petición del propietario amplía temporalmente el acceso sin TOTP al recorri
 
 ## Uso en esta máquina
 
-- [Administración](http://127.0.0.1:3000/admin/login): iniciar sesión o recargar la pantalla anterior; la API devuelve acceso de desarrollo y la web abre órdenes directamente.
+- [Administración](http://127.0.0.1:3002/admin/login): desde la separación del 2026-11-15, configurar Auth en `apps/admin/.env.local` e iniciar `pnpm dev:admin` además de API/web. La excepción de desarrollo solo funciona si sigue vigente; no se renueva por separar aplicaciones. Ver [configuración actual](DESPLIEGUE_VERCEL.md).
 - [Rifa DEMO](http://127.0.0.1:3000/rifas/demo-prueba-completa/participar): cantidad, pre-reserva, formulario y archivo en una sola acción. Precio: RD$100 por número, 100 números, compra de 1 a 20.
 - [PDF de prueba](http://127.0.0.1:3000/development/comprobante-demo.pdf): documento sintético con aviso NO ES UN PAGO. Descargarlo y adjuntarlo al formulario; utilizar datos DEMO y referencia ficticia explícita. No realizar transferencias.
 

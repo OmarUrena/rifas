@@ -15,7 +15,7 @@ fs.symlinkSync(path.join(original, "node_modules"), path.join(isolated, "node_mo
 for (const directory of ["src", "public"]) fs.cpSync(path.join(original, directory), path.join(isolated, directory), { recursive: true });
 const child = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "dev", "--webpack", "--hostname", "127.0.0.1", "--port", String(port)], {
   cwd: isolated, stdio: "inherit", windowsHide: true,
-  env: { ...process.env, NODE_ENV: "development", API_MODE: "mock", APP_ENV: "test", SUPABASE_URL: "", SUPABASE_PUBLISHABLE_KEY: "", NEXT_TELEMETRY_DISABLED: "1" },
+  env: { ...process.env, NODE_ENV: "development", API_MODE: "mock", APP_ENV: "test", ADMIN_ORIGIN: "", NEXT_TELEMETRY_DISABLED: "1" },
 });
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
 child.on("exit", code => { process.exitCode = code ?? 1; });

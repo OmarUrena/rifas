@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { writeFile } from "node:fs/promises";
 
-for (const path of ["/", "/rifas", "/admin/login", "/rifas/suv-premium-demo", "/ayuda"]) {
+for (const path of ["/", "/rifas", "/rifas/suv-premium-demo", "/ayuda"]) {
   test(`${path}: navegación accesible, demo y sin desbordamiento`, async ({ page }, testInfo) => {
     await page.addInitScript(() => {
       const state = { cls: 0, lcpMs: null as number | null };
@@ -20,10 +20,7 @@ for (const path of ["/", "/rifas", "/admin/login", "/rifas/suv-premium-demo", "/
     });
     await page.goto(path);
     await expect(page.getByRole("main")).toBeVisible();
-    if (path.startsWith("/admin")) {
-      await expect(page.locator(".header, .footer, .bottom-nav, .environment-note")).toHaveCount(0);
-      await expect(page.getByRole("heading", { name: "Administración", exact: true })).toBeVisible();
-    } else await expect(page.getByText("DEMO · Sin transacciones reales")).toBeVisible();
+    await expect(page.getByText("DEMO · Sin transacciones reales")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(result.violations).toEqual([]);
@@ -59,9 +56,11 @@ test("navegación por teclado y regreso desde catálogo", async ({ page }) => {
   await expect(page).toHaveURL("/");
 });
 test("admin no expone datos y las rutas inexistentes devuelven 404", async ({ page }) => {
-  await page.goto("/admin");
-  await page.waitForURL(/\/admin\/login$/);
-  await expect(page).toHaveURL(/\/admin\/login$/);
+  for (const path of ["/admin", "/admin/login", "/admin/api/orders", "/admin/auth/login"]) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    expect(new URL(page.url()).pathname).toBe(path);
+  }
   await expect(page.getByRole("textbox")).toHaveCount(0);
   const response = await page.goto("/ruta-que-no-existe");
   expect(response?.status()).toBe(404);

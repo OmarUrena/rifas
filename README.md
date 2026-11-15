@@ -6,6 +6,26 @@ alcance en [ADR 0040](docs/decisions/0040-bernal-sorteos-web-brand.md).
 La web pública usa Plus Jakarta Sans, con títulos en negrita y carga local de
 una única familia; ver [ADR 0041](docs/decisions/0041-plus-jakarta-public-typography.md).
 
+## Web pública y panel separados — configuración actual
+
+- `apps/web`: catálogo, compra y consulta pública.
+- `apps/admin`: login, MFA, revisión de órdenes y operación en `/admin/...`.
+- `apps/api`: una sola API NestJS y el mismo proyecto Supabase.
+
+[Guía de despliegue en Vercel y variables de los tres proyectos](docs/DESPLIEGUE_VERCEL.md).
+[Entrega y verificaciones locales](docs/SEPARACION_ADMIN.md).
+[Panel y desarrollo local](apps/admin/README.md).
+
+Las credenciales Auth que antes configuraba la web pertenecen ahora al proyecto
+administrativo. `WEB_ORIGIN` en el panel es su propio dominio; `PUBLIC_SITE_ORIGIN`
+apunta a la web pública y `ADMIN_ORIGIN` en la web redirige enlaces anteriores.
+Mantener el dominio público y el secreto actual de checkout. No se migran datos.
+
+Desarrollo: iniciar `pnpm dev:api`, `pnpm dev:web` y `pnpm dev:admin` en terminales
+distintas. El panel usa el puerto 3002. No se han modificado archivos privados de
+entorno ni se incluye push/despliegue. Los registros de hitos posteriores conservan
+su contexto histórico; esta guía nueva prevalece para la ubicación del panel.
+
 ## Despliegue de la API en Vercel
 
 ### Comprobantes: `STORAGE_UNAVAILABLE`
@@ -233,7 +253,7 @@ Prueba temporal ampliada por el propietario: en este equipo se permite el proces
 
 Estado posterior del login: corregida la restricción de permisos del esquema Auth alojado mediante migración autorizada y aplicada. La comprobación real del OWNER/sesión bajo el rol runtime pasa sin acceso directo a tablas Auth. Reintentar el login y configurar TOTP en el navegador; ese paso personal sigue por comprobar. Ver [causa, aplicación y evidencia](docs/ADMIN_AUTH_CORRECCION.md).
 
-En esta máquina la web está configurada en live con Auth, las migraciones remotas B1–B5 y sus correcciones están aplicadas y la API local responde en 3001. Abrir http://127.0.0.1:3000/admin/login con el usuario propietario previamente autorizado. Fuera de la excepción anterior, configurar el autenticador y verificar TOTP. Hay una orden DEMO pendiente para probar la revisión. No introducir contraseñas o códigos en el chat.
+El registro histórico de esta máquina conserva la configuración live y la API local en 3001. Desde la separación, configurar Auth en `apps/admin/.env.local`, iniciar `pnpm dev:admin` y abrir http://127.0.0.1:3002/admin/login con el usuario propietario previamente autorizado. Verificar la vigencia de cualquier excepción local antes de usarla; fuera de ella se exige TOTP. No introducir contraseñas o códigos en el chat.
 
 El login personal requiere comprobación del propietario. Los comprobantes DEMO se guardan realmente en almacenamiento privado local; Supabase Storage privado sigue pendiente para staging/producción. [Operación, pruebas y límites](docs/DESARROLLO_PRUEBA_COMPLETA.md). Los `.env` locales no se publican en Git ni se incluyen al clonar el repositorio. Para volver a iniciar los servicios, usar `npm run dev:api` y `npm run dev:web` en terminales separadas desde esta raíz, evitando duplicar un servidor que ya esté activo.
 
@@ -243,7 +263,7 @@ El comando de desarrollo de API observa contenido de src, .env y configuraciones
 
 ## Proyecto integrado — 2026-11-05
 
-M4 añade administración web con login real, TOTP, bandeja, visor privado y decisiones de revisión sobre B5. Configurar las variables Auth de servidor de [apps/web/.env.example](apps/web/.env.example) y usar `/admin/login`. Guía operativa y prueba local integrada en [README web](apps/web/README.md); resultados y limitaciones en [estado frontend](docs/ESTADO_FRONTEND.md#m4). No hay despliegue ni cambios remotos por esta entrega.
+M4 añadió administración con login real, TOTP, bandeja, visor privado y revisión sobre B5. Desde la separación, configurar Auth con [apps/admin/.env.example](apps/admin/.env.example) y usar `/admin/login` en el origen del panel. Guía actual en [README administrativo](apps/admin/README.md); evidencia histórica en [estado frontend](docs/ESTADO_FRONTEND.md#m4). No hay despliegue ni cambios remotos por esta entrega.
 
 Frontend F2–F5 y backend B1–B5 incorporados en esta carpeta principal. No hace falta iniciar la web desde otro worktree.
 

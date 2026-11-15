@@ -22,7 +22,7 @@ replaceOnce("JSON.stringify({id:verified.payload.sub,is_anonymous:false})", "JSO
 source += `\nconst m4Workspace=${JSON.stringify(workspace)};\nconst m4WebRequire=require('node:module').createRequire(${JSON.stringify(path.join(workspace, "apps/web/package.json"))});\nconst m4Playwright=require(${JSON.stringify(webRequire.resolve("@playwright/test"))});\n`;
 const sharedSetup = fs.readFileSync(new URL("./m4-browser-scenarios.txt", import.meta.url), "utf8");
 const marker = sharedSetup.indexOf("test('M4: web"); if (marker < 0) throw new Error("Revisar arranque aislado de Next.");
-source += sharedSetup.slice(0, marker).replace("WEB_ORIGIN:origin,", "WEB_ORIGIN:origin,PUBLIC_PRIZE_IMAGE_BASE_URL:base+'/api/v1/media',");
+source += sharedSetup.slice(0, marker);
 source += fs.readFileSync(new URL("./stage4-browser-scenarios.txt", import.meta.url), "utf8");
 fs.mkdirSync(path.join(workspace, ".tmp"), { recursive: true });
 const temporary = path.join(workspace, ".tmp/stage4-live.integration.ts"); fs.writeFileSync(temporary, source);

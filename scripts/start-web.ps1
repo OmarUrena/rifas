@@ -6,6 +6,8 @@ param(
 
     [string]$ApiBaseUrl = 'http://127.0.0.1:3001/api/v1',
 
+    [string]$AdminOrigin = 'http://127.0.0.1:3002',
+
     [switch]$Demo
 )
 
@@ -37,6 +39,7 @@ foreach ($settingName in @(
     'APP_ENV',
     'API_BASE_URL',
     'WEB_ORIGIN',
+    'ADMIN_ORIGIN',
     'NEXT_TELEMETRY_DISABLED'
 )) {
     $savedWebEnvironment[$settingName] =
@@ -52,6 +55,7 @@ try {
     $env:APP_ENV = 'development'
     $env:API_BASE_URL = $ApiBaseUrl
     $env:WEB_ORIGIN = "http://127.0.0.1:$Port"
+    $env:ADMIN_ORIGIN = $AdminOrigin
     $env:NEXT_TELEMETRY_DISABLED = '1'
 
     Write-Host "Frontend F4: http://127.0.0.1:$Port"

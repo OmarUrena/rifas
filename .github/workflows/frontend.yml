@@ -20,11 +20,24 @@ jobs:
       - run: pnpm --filter @sorteos/web lint
       - run: pnpm --filter @sorteos/web typecheck
       - run: pnpm --filter @sorteos/web test
+      - run: pnpm --filter @sorteos/admin lint
+      - run: pnpm --filter @sorteos/admin typecheck
+      - run: pnpm --filter @sorteos/admin test
+      - run: pnpm --filter @sorteos/ui lint
+      - run: pnpm --filter @sorteos/ui typecheck
       - run: pnpm --filter @sorteos/web build
         env:
           API_MODE: live
           API_BASE_URL: https://api.example.test/api/v1
           APP_ENV: production
+          NEXT_TELEMETRY_DISABLED: 1
+      - run: pnpm --filter @sorteos/admin build
+        env:
+          API_MODE: live
+          API_BASE_URL: https://api.example.test/api/v1
+          APP_ENV: production
+          WEB_ORIGIN: https://admin.example.test
+          PUBLIC_SITE_ORIGIN: https://public.example.test
           NEXT_TELEMETRY_DISABLED: 1
       - run: pnpm verify:delivery
       - run: pnpm --filter @sorteos/web exec playwright install --with-deps chromium firefox webkit

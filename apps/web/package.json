@@ -22,12 +22,12 @@
     "api:check-catalog": "node scripts/check-catalog-contract.mjs"
   },
   "dependencies": {
-    "undici": "7.30.2",
-    "@supabase/supabase-js": "2.118.0",
     "@sorteos/api-client": "workspace:*",
     "next": "^16.0.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "@sorteos/ui": "workspace:*",
+    "undici": "7.30.2"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",

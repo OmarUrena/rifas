@@ -1,5 +1,12 @@
 # Changelog
 
+## Panel administrativo independiente — 2026-11-15
+
+- Panel Next.js en `apps/admin`, con login/MFA y BFF propios; web pública en `apps/web` y una sola API/datos compartidos.
+- Componentes reutilizables en `packages/ui`, configuraciones y builds separados, pruebas y CI adaptados a ambas aplicaciones.
+- Nuevas variables `ADMIN_ORIGIN` (web) y `PUBLIC_SITE_ORIGIN` (panel); `WEB_ORIGIN` distingue el origen propio de cada aplicación.
+- Guía de publicación, transición sin mover el dominio público y recuperación en `docs/DESPLIEGUE_VERCEL.md`; decisión ADR 0042. Sin migraciones, push ni despliegue remoto.
+
 ## Tipografía pública Plus Jakarta Sans — 2026-11-14
 
 - Títulos públicos en Plus Jakarta Sans peso 700, con énfasis sin cursiva para acompañar la identidad Bernal Sorteos.

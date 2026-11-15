@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 import { fileURLToPath } from "node:url";
-import { readAdminEnvironment, readEnvironment } from "./src/lib/config";
+import { readEnvironment } from "./src/lib/config";
 
 const environment = readEnvironment(process.env);
-readAdminEnvironment(process.env);
 
 const imageBase = process.env.PUBLIC_PRIZE_IMAGE_BASE_URL;
 const remotePatterns: NonNullable<NonNullable<NextConfig["images"]>["remotePatterns"]> = [];
@@ -20,7 +19,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   turbopack: { root: fileURLToPath(new URL("../..", import.meta.url)) },
-  transpilePackages: ["@sorteos/api-client"],
+  transpilePackages: ["@sorteos/api-client", "@sorteos/ui"],
   images: {
     remotePatterns,
     // Match mobile displays without downloading the default 640px minimum.

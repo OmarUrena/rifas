@@ -3,7 +3,9 @@ const m4Password=randomUUID();
 const m4FreshSubject=randomUUID();
 const m4Refreshes=new Map<string,{subject:string;sessionId:string;aal?:string;mfaAt?:number}>();
 let m4LogoutFailure=false;
-let m4Web:any,m4Log:any;
+const adminOrigin=new URL(origin);adminOrigin.port=String(Number(adminOrigin.port)+100);
+const adminBase=adminOrigin.origin;
+let m4Web:any,m4Admin:any,m4Log:any,m4AdminLog:any;
 async function fixtureUser(subject:string){
   const factors=(await db.query('SELECT id,status,factor_type FROM auth.mfa_factors WHERE user_id=$1',[subject])).rows;
   return {id:subject,aud:'authenticated',role:'authenticated',is_anonymous:false,factors,email:'fixture@example.invalid'};
@@ -12,36 +14,45 @@ before(async()=>{
   await setupFixture();
   await db.query("INSERT INTO sorteos.admin_users(auth_user_id,role,active) VALUES($1,'ADMIN',true)",[m4FreshSubject]);
   const fs=require('node:fs'),path=require('node:path');
-  // Separate generated files and lock from any development server the user already has open.
-  const isolated=path.join(m4Workspace,'.tmp','m4-web-'+process.pid),original=path.join(m4Workspace,'apps/web');
-  fs.mkdirSync(isolated,{recursive:true});
-  for(const file of ['package.json','next.config.ts','tsconfig.json','postcss.config.mjs'])fs.copyFileSync(path.join(original,file),path.join(isolated,file));
-  fs.symlinkSync(path.join(original,'node_modules'),path.join(isolated,'node_modules'),process.platform==='win32'?'junction':'dir');
-  for(const directory of ['src','public'])fs.cpSync(path.join(original,directory),path.join(isolated,directory),{recursive:true});
-  m4Log=fs.openSync(path.join(m4Workspace,'.tmp/m4-next.log'),'w');
-  m4Web=require('node:child_process').spawn(process.execPath,[m4WebRequire.resolve('next/dist/bin/next'),'dev','--webpack','--hostname','127.0.0.1','--port','3115'],{
-    cwd:isolated,windowsHide:true,stdio:['ignore',m4Log,m4Log],
-    env:{...process.env,NODE_ENV:'development',APP_ENV:'test',API_MODE:'live',API_BASE_URL:base+'/api/v1',SUPABASE_URL:issuer,SUPABASE_PUBLISHABLE_KEY:'sb_publishable_b5_fixture',WEB_ORIGIN:origin,NEXT_TELEMETRY_DISABLED:'1',ADMIN_LOGIN_WITHOUT_TOTP_UNTIL:''}
-  });
-  const deadline=Date.now()+120000;
+  function launch(application:string,port:string,logName:string,environment:Record<string,string>){
+    const isolated=path.join(m4Workspace,'.tmp','m4-'+application+'-'+process.pid),original=path.join(m4Workspace,'apps',application);
+    fs.mkdirSync(isolated,{recursive:true});
+    for(const file of ['package.json','next.config.ts','tsconfig.json','postcss.config.mjs'])fs.copyFileSync(path.join(original,file),path.join(isolated,file));
+    fs.symlinkSync(path.join(original,'node_modules'),path.join(isolated,'node_modules'),process.platform==='win32'?'junction':'dir');
+    for(const directory of ['src','public'])fs.cpSync(path.join(original,directory),path.join(isolated,directory),{recursive:true});
+    const log=fs.openSync(path.join(m4Workspace,'.tmp',logName),'w');
+    const child=require('node:child_process').spawn(process.execPath,[m4WebRequire.resolve('next/dist/bin/next'),'dev','--webpack','--hostname','127.0.0.1','--port',port],{
+      cwd:isolated,windowsHide:true,stdio:['ignore',log,log],
+      env:{...process.env,NODE_ENV:'development',APP_ENV:'test',API_MODE:'live',API_BASE_URL:base+'/api/v1',NEXT_TELEMETRY_DISABLED:'1',...environment}
+    });
+    return {child,log};
+  }
+  const publicApp=launch('web',new URL(origin).port,'m4-next.log',{WEB_ORIGIN:origin,ADMIN_ORIGIN:adminBase,PUBLIC_PRIZE_IMAGE_BASE_URL:base+'/api/v1/media'});
+  m4Web=publicApp.child;m4Log=publicApp.log;
+  const adminApp=launch('admin',adminOrigin.port,'m4-admin-next.log',{WEB_ORIGIN:adminBase,PUBLIC_SITE_ORIGIN:origin,SUPABASE_URL:issuer,SUPABASE_PUBLISHABLE_KEY:'sb_publishable_b5_fixture',ADMIN_LOGIN_WITHOUT_TOTP_UNTIL:''});
+  m4Admin=adminApp.child;m4AdminLog=adminApp.log;
+  const deadline=Date.now()+180000;
   while(Date.now()<deadline){
-    if(m4Web.exitCode!==null)throw new Error('Next terminó al iniciar; revisar .tmp/m4-next.log');
-    try{if((await globalThis.fetch(origin+'/admin/login',{signal:AbortSignal.timeout(5000)})).ok){
-      // Finish shared chunk compilation before browser contexts; GET only, no action retries.
-      const warmed=await Promise.allSettled(['/admin/ordenes','/admin/ordenes/'+randomUUID(),'/admin/mfa',
-        '/admin/api/raffles','/admin/auth/factors','/rifas/no-existe','/rifas/no-existe/participar','/orden/confirmacion']
-        .map(async route=>{const response=await globalThis.fetch(origin+route,{signal:AbortSignal.timeout(60000)});await response.text();return response.status;}));
-      for(const result of warmed){assert.equal(result.status,'fulfilled');if(result.status==='fulfilled')assert.ok([200,401,404,405].includes(result.value));}
-      return;
-    }}catch(error){if(Date.now()>=deadline)throw error;}
+    if(m4Web.exitCode!==null||m4Admin.exitCode!==null)throw new Error('Next terminó al iniciar; revisar .tmp/m4-next.log y .tmp/m4-admin-next.log');
+    try{
+      const ready=await Promise.all([globalThis.fetch(origin+'/rifas',{signal:AbortSignal.timeout(5000)}),globalThis.fetch(adminBase+'/admin/login',{signal:AbortSignal.timeout(5000)})]);
+      if(ready.every(response=>response.ok)){
+        const warmed=await Promise.allSettled(['/admin/ordenes','/admin/ordenes/'+randomUUID(),'/admin/mfa','/admin/api/raffles','/admin/auth/factors','/rifas/no-existe','/rifas/no-existe/participar','/orden/confirmacion']
+          .map(async route=>{const response=await globalThis.fetch((route.startsWith('/admin')?adminBase:origin)+route,{signal:AbortSignal.timeout(60000)});await response.text();return response.status;}));
+        for(const result of warmed){assert.equal(result.status,'fulfilled');if(result.status==='fulfilled')assert.ok([200,401,404,405].includes(result.value));}
+        return;
+      }
+    }catch(error){if(Date.now()>=deadline)throw error;}
     await new Promise(r=>setTimeout(r,500));
   }
-  throw new Error('Next no inició dentro del plazo.');
+  throw new Error('Las aplicaciones no iniciaron dentro del plazo.');
 });
+
 after(async()=>{
-  if(m4Web&&m4Web.exitCode===null){m4Web.kill();await Promise.race([new Promise(r=>m4Web.once('exit',r)),new Promise(r=>setTimeout(r,5000))]);}
-  if(m4Log!==undefined)require('node:fs').closeSync(m4Log);
+  for(const child of [m4Web,m4Admin])if(child&&child.exitCode===null){child.kill();await Promise.race([new Promise(r=>child.once('exit',r)),new Promise(r=>setTimeout(r,5000))]);}
+  for(const log of [m4Log,m4AdminLog])if(log!==undefined)require('node:fs').closeSync(log);
 });
+
 test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {timeout:480000},async(t)=>{
   const {chromium,firefox,webkit,expect}=m4Playwright;
   const AxeBuilder=m4WebRequire('@axe-core/playwright').default;
@@ -49,11 +60,11 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
   const screenshot=require('node:path').join(m4Workspace,'.tmp/m4-browser-screenshots');require('node:fs').mkdirSync(screenshot,{recursive:true});
   const context=await browser.newContext({viewport:{width:1280,height:900}});contexts.push(context);const page=await context.newPage();
   async function login(view:any,email='owner@example.invalid'){
-    await view.goto(origin+'/admin/login');await view.getByLabel('Correo administrativo').fill(email);await view.getByLabel('Contraseña',{exact:true}).fill(m4Password);
+    await view.goto(adminBase+'/admin/login');await view.getByLabel('Correo administrativo').fill(email);await view.getByLabel('Contraseña',{exact:true}).fill(m4Password);
     await view.getByRole('button',{name:'Iniciar sesión',exact:true}).click();await view.waitForURL('**/admin/mfa');
     await view.getByLabel('Código de autenticación',{exact:true}).fill('123456');await view.getByRole('button',{name:'Verificar código',exact:true}).click();await view.waitForURL('**/admin/ordenes');
   }
-  async function visit(c:Fixture,view=page){await view.goto(origin+'/admin/ordenes/'+c.id);await view.getByText(c.orderCode,{exact:true}).filter({visible:true}).waitFor();await view.getByRole('heading',{name:'Decisión administrativa'}).waitFor();}
+  async function visit(c:Fixture,view=page){await view.goto(adminBase+'/admin/ordenes/'+c.id);await view.getByText(c.orderCode,{exact:true}).filter({visible:true}).waitFor();await view.getByRole('heading',{name:'Decisión administrativa'}).waitFor();}
   async function prepared(name:string,view=page){await view.getByRole('button',{name,exact:true}).click();return view.getByRole('dialog');}
   async function confirm(dialog:any){await dialog.getByRole('button',{name:'Revisar decisión',exact:true}).click();await dialog.getByRole('button',{name:'Confirmar decisión',exact:true}).click();await expect(dialog).not.toBeVisible();}
   async function approvalForm(dialog:any,c:Fixture){
@@ -63,13 +74,14 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
   }
   try{
     await t.test('anónimos, CSRF, login incorrecto, allowlist y MFA obligatorio',async()=>{
-      await page.goto(origin+'/admin/ordenes');await expect(page).toHaveURL(/\/admin\/login$/);
-      const noSession=await context.request.get(origin+'/admin/api/orders');assert.equal(noSession.status(),401);
-      const csrf=await context.request.post(origin+'/admin/auth/login',{headers:{Origin:'https://untrusted.invalid'},data:{email:'owner@example.invalid',password:m4Password}});assert.equal(csrf.status(),403);
+      await page.goto(adminBase+'/admin/ordenes');await expect(page).toHaveURL(/\/admin\/login$/);
+      const loginAccessibility=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(loginAccessibility.violations,[]);
+      const noSession=await context.request.get(adminBase+'/admin/api/orders');assert.equal(noSession.status(),401);
+      const csrf=await context.request.post(adminBase+'/admin/auth/login',{headers:{Origin:'https://untrusted.invalid'},data:{email:'owner@example.invalid',password:m4Password}});assert.equal(csrf.status(),403);
       await page.getByLabel('Correo administrativo').fill('owner@example.invalid');await page.getByLabel('Contraseña',{exact:true}).fill('incorrecta');await page.getByRole('button',{name:'Iniciar sesión',exact:true}).click();await page.getByRole('alert').filter({hasText:'No pudimos iniciar sesión'}).waitFor();
-      const outsiderResponse=await context.request.post(origin+'/admin/auth/login',{headers:{Origin:origin},data:{email:'outsider@example.invalid',password:m4Password}});assert.equal(outsiderResponse.status(),403);
+      const outsiderResponse=await context.request.post(adminBase+'/admin/auth/login',{headers:{Origin:adminBase},data:{email:'outsider@example.invalid',password:m4Password}});assert.equal(outsiderResponse.status(),403);
       await page.getByLabel('Correo administrativo').fill('owner@example.invalid');await page.getByLabel('Contraseña',{exact:true}).fill(m4Password);await page.getByRole('button',{name:'Iniciar sesión',exact:true}).click();await page.waitForURL('**/admin/mfa');
-      assert.equal((await context.request.get(origin+'/admin/api/orders')).status(),403);
+      assert.equal((await context.request.get(adminBase+'/admin/api/orders')).status(),403);
       await page.getByLabel('Código de autenticación').fill('000000');await page.getByRole('button',{name:'Verificar código',exact:true}).click();await page.getByRole('alert').filter({hasText:'código no es válido'}).waitFor();
       await page.getByLabel('Código de autenticación').fill('123456');await page.getByRole('button',{name:'Verificar código',exact:true}).click();await page.waitForURL('**/admin/ordenes');
       const cookies=(await context.cookies()).filter((c:any)=>c.name.startsWith('sorteos_admin_'));assert.ok(cookies.length>=2);assert.ok(cookies.every((c:any)=>c.httpOnly&&c.sameSite==='Strict'&&c.path==='/admin'));
@@ -77,10 +89,10 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
     });
     await t.test('M6: origen rechazado conserva sesión válida y no permite saltar CSRF',async()=>{
       const before=(await context.cookies()).filter((c:any)=>c.name.startsWith('sorteos_admin_'));
-      const rejected=await context.request.post(origin+'/admin/auth/factors',{headers:{Origin:'https://untrusted.invalid'},data:{}});
+      const rejected=await context.request.post(adminBase+'/admin/auth/factors',{headers:{Origin:'https://untrusted.invalid'},data:{}});
       assert.equal(rejected.status(),403);assert.equal((await rejected.json()).error.code,'ORIGIN_NOT_ALLOWED');
       assert.deepEqual((await context.cookies()).filter((c:any)=>c.name.startsWith('sorteos_admin_')),before);
-      assert.equal((await context.request.get(origin+'/admin/api/session')).status(),200);
+      assert.equal((await context.request.get(adminBase+'/admin/api/session')).status(),200);
     });
     await t.test('S08 M6: 429, 503 y pérdida de red muestran error y recuperan la bandeja sin repetir mutaciones',async()=>{
       const match=(url:URL)=>url.pathname==='/admin/api/orders';
@@ -90,7 +102,7 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
           body:JSON.stringify({error:{code:failure===429?'RATE_LIMITED':'SERVICE_UNAVAILABLE'}})});
         await page.route(match,handler);
         try{
-          await page.goto(origin+'/admin/ordenes');
+          await page.goto(adminBase+'/admin/ordenes');
           await page.getByRole('alert').filter({hasText:failure===429?'Demasiados intentos':failure===503?'La API administrativa no está disponible':'No se pudo conectar con el servidor'}).waitFor();
         }finally{await page.unroute(match,handler);}
         const response=page.waitForResponse((r:any)=>new URL(r.url()).pathname==='/admin/api/orders'&&r.status()===200);
@@ -114,7 +126,7 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
       const numbers=await view.getByRole('list',{name:'Números asignados a la orden'}).getByRole('listitem').allTextContents();assert.equal(numbers.length,1);
       await visit(bought);assert.equal(await page.getByText('m4-test@example.invalid',{exact:true}).count(),1);
       await page.getByRole('button',{name:'Abrir comprobante',exact:true}).click();await page.getByRole('img',{name:'Comprobante bancario adjunto a esta orden'}).waitFor();
-      const receipt=await context.request.get(origin+'/admin/api/payment-reports/'+(await db.query('SELECT id FROM sorteos.payment_reports WHERE order_id=$1',[row.id])).rows[0].id+'/receipt');assert.equal(receipt.status(),200);assert.match(receipt.headers()['cache-control'],/no-store/);
+      const receipt=await context.request.get(adminBase+'/admin/api/payment-reports/'+(await db.query('SELECT id FROM sorteos.payment_reports WHERE order_id=$1',[row.id])).rows[0].id+'/receipt');assert.equal(receipt.status(),200);assert.match(receipt.headers()['cache-control'],/no-store/);
       await page.screenshot({path:screenshot+'/detalle-desktop.png',fullPage:true});
       const dialog=await prepared('Aprobar pago');await approvalForm(dialog,bought);await confirm(dialog);await page.getByText('Boletos vendidos tras verificación bancaria.',{exact:true}).waitFor();
       await view.reload();await view.getByText('Pago confirmado',{exact:false}).first().waitFor();assert.deepEqual(await view.getByRole('list',{name:'Números asignados a la orden'}).getByRole('listitem').allTextContents(),numbers);
@@ -137,7 +149,7 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
       await dialog.getByRole('button',{name:'Reintentar misma decisión'}).click();await expect(dialog).not.toBeVisible();assert.equal(requests.length,2);assert.deepEqual(requests[0],requests[1]);assert.equal((await db.query('SELECT count(*)::int AS n FROM sorteos.admin_actions WHERE order_id=$1',[c.id])).rows[0].n,1);
     });
     await t.test('bandeja filtra por estado y comunica intervalos de fechas inválidos',async()=>{
-      await page.goto(origin+'/admin/ordenes');await page.getByRole('heading',{name:'Filtrar órdenes',exact:true}).waitFor();await page.getByLabel('Estado',{exact:true}).selectOption('CANCELLED');
+      await page.goto(adminBase+'/admin/ordenes');await page.getByRole('heading',{name:'Filtrar órdenes',exact:true}).waitFor();await page.getByLabel('Estado',{exact:true}).selectOption('CANCELLED');
       const filtered=page.waitForResponse((res:any)=>res.url().includes('/admin/api/orders?')&&res.url().includes('status=CANCELLED')&&res.status()===200);await page.getByRole('button',{name:'Aplicar filtros',exact:true}).click();
       const body=await (await filtered).json();assert.ok(body.items.length>=1);assert.ok(body.items.every((item:any)=>item.status==='CANCELLED'));assert.ok(!JSON.stringify(body).includes('example.invalid'));
       await page.getByLabel('Creada desde',{exact:true}).fill('2026-11-06');await page.getByLabel('Creada hasta',{exact:true}).fill('2026-11-01');await page.getByRole('button',{name:'Aplicar filtros',exact:true}).click();await page.getByRole('alert').filter({hasText:'El inicio debe ser anterior al final del intervalo.'}).waitFor();
@@ -145,7 +157,7 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
     await t.test('ADMIN revisa, sin botones ni permiso para aprobar/cancelar; móvil accesible',async()=>{
       const staff=await browser.newContext({viewport:{width:360,height:800}});contexts.push(staff);const view=await staff.newPage();await login(view,'staff@example.invalid');const c=await order();await visit(c,view);
       await expect(view.getByRole('button',{name:'Aprobar pago',exact:true})).toHaveCount(0);await expect(view.getByRole('button',{name:'Resolver y cancelar',exact:true})).toHaveCount(0);
-      const forbidden=await staff.request.post(origin+'/admin/api/orders/'+c.id+'/approve',{headers:{Origin:origin,'Idempotency-Key':randomUUID()},data:{expectedVersion:1,...approval(c)}});assert.equal(forbidden.status(),403);
+      const forbidden=await staff.request.post(adminBase+'/admin/api/orders/'+c.id+'/approve',{headers:{Origin:adminBase,'Idempotency-Key':randomUUID()},data:{expectedVersion:1,...approval(c)}});assert.equal(forbidden.status(),403);
       // Authorization failures clear local credentials; sign in again for visual verification.
       await login(view,'staff@example.invalid');await visit(c,view);assert.equal(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       const a11y=await new AxeBuilder({page:view}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(a11y.violations,[]);
@@ -158,7 +170,7 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
         if(mode==='session')await db.query('DELETE FROM auth.sessions WHERE id=$1',[payload.session_id]);
         if(mode==='factor')await db.query("UPDATE auth.mfa_factors SET status='unverified' WHERE id=(SELECT factor_id FROM auth.sessions WHERE id=$1)",[payload.session_id]);
         if(mode==='allowlist')await db.query('UPDATE sorteos.admin_users SET active=false WHERE id=$1',[ownerId]);
-        const denied=await isolated.request.get(origin+'/admin/api/orders');assert.ok([401,403].includes(denied.status()));
+        const denied=await isolated.request.get(adminBase+'/admin/api/orders');assert.ok([401,403].includes(denied.status()));
         if(mode==='allowlist')await db.query('UPDATE sorteos.admin_users SET active=true WHERE id=$1',[ownerId]);
       }
     });
@@ -168,37 +180,37 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
       const payload=JSON.parse(Buffer.from(access.split('.')[1],'base64url').toString());
       const expired=await new SignJWT({...payload,exp:Math.floor(Date.now()/1000)-30}).setProtectedHeader({alg:'ES256',kid:'primary'}).sign(keys.privateKey);
       await renewed.addCookies([0,1,2].map(i=>({name:'sorteos_admin_access_'+i,value:expired.slice(i*3000,(i+1)*3000),domain:'127.0.0.1',path:'/admin',httpOnly:true,sameSite:'Strict'})));
-      await view.goto(origin+'/admin/ordenes');await view.waitForURL('**/admin/login');await view.getByRole('button',{name:'Continuar sesión existente',exact:true}).click();await view.waitForURL('**/admin/ordenes');
-      assert.equal((await renewed.request.get(origin+'/admin/api/session')).status(),200);
+      await view.goto(adminBase+'/admin/ordenes');await view.waitForURL('**/admin/login');await view.getByRole('button',{name:'Continuar sesión existente',exact:true}).click();await view.waitForURL('**/admin/ordenes');
+      assert.equal((await renewed.request.get(adminBase+'/admin/api/session')).status(),200);
     });
     await t.test('administrador sin factor inscribe TOTP y lo verifica sin exponer tokens',async()=>{
       const fresh=await browser.newContext();contexts.push(fresh);const view=await fresh.newPage();
-      await view.goto(origin+'/admin/login');await view.getByLabel('Correo administrativo').fill('new@example.invalid');await view.getByLabel('Contraseña',{exact:true}).fill(m4Password);await view.getByRole('button',{name:'Iniciar sesión',exact:true}).click();await view.waitForURL('**/admin/mfa');
+      await view.goto(adminBase+'/admin/login');await view.getByLabel('Correo administrativo').fill('new@example.invalid');await view.getByLabel('Contraseña',{exact:true}).fill(m4Password);await view.getByRole('button',{name:'Iniciar sesión',exact:true}).click();await view.waitForURL('**/admin/mfa');
       await view.getByRole('button',{name:'Configurar autenticador',exact:true}).click();await expect(view.locator('.admin-secret')).toHaveText('JBSWY3DPEHPK3PXP');
       await view.getByLabel('Código de autenticación').fill('123456');await view.getByRole('button',{name:'Verificar código',exact:true}).click();await view.waitForURL('**/admin/ordenes');
-      await expect(view.locator('.admin-secret')).toHaveCount(0);assert.equal((await fresh.request.get(origin+'/admin/api/session')).status(),200);
+      await expect(view.locator('.admin-secret')).toHaveCount(0);assert.equal((await fresh.request.get(adminBase+'/admin/api/session')).status(),200);
     });
     await t.test('cierre revoca sesión y no permite reabrir un comprobante',async()=>{
-      await login(page);await page.getByRole('button',{name:'Cerrar sesión',exact:true}).click();await page.waitForURL('**/admin/login');assert.equal((await context.request.get(origin+'/admin/api/orders')).status(),401);
+      await login(page);await page.getByRole('button',{name:'Cerrar sesión',exact:true}).click();await page.waitForURL('**/admin/login');assert.equal((await context.request.get(adminBase+'/admin/api/orders')).status(),401);
       assert.equal((await context.cookies()).filter((c:any)=>c.name.startsWith('sorteos_admin_')&&!c.name.endsWith('signed_out')).length,0);
     });
     await t.test('fallo del proveedor al cerrar elimina cookies y explica la revocación pendiente',async()=>{
       const isolated=await browser.newContext();contexts.push(isolated);const view=await isolated.newPage();await login(view);const previous=(await isolated.cookies()).filter((c:any)=>c.name.startsWith('sorteos_admin_')&&!c.name.endsWith('signed_out'));m4LogoutFailure=true;
       try{if(!await view.getByRole('button',{name:'Cerrar sesión',exact:true}).isVisible())await view.getByRole('button',{name:'Abrir navegación',exact:true}).click();await view.getByRole('button',{name:'Cerrar sesión',exact:true}).click();await view.waitForURL('**/admin/login?cierre=pendiente');await view.getByText('Revocación remota pendiente',{exact:true}).waitFor();assert.equal((await isolated.cookies()).filter((c:any)=>c.name.startsWith('sorteos_admin_')&&!c.name.endsWith('signed_out')).length,0);
         // Simulate a refresh response that was already in flight before logout.
-        await isolated.addCookies(previous);assert.equal((await isolated.request.get(origin+'/admin/api/orders')).status(),401);
+        await isolated.addCookies(previous);assert.equal((await isolated.request.get(adminBase+'/admin/api/orders')).status(),401);
       }finally{m4LogoutFailure=false;}
     });
     await t.test('prueba local sin TOTP valida login y logout reales sin abrir datos ni decisiones financieras',async()=>{
       const fs=require('node:fs'),path=require('node:path');
-      const isolated=path.join(m4Workspace,'.tmp','m4-login-test-'+process.pid),original=path.join(m4Workspace,'apps/web');
+      const isolated=path.join(m4Workspace,'.tmp','m4-login-test-'+process.pid),original=path.join(m4Workspace,'apps/admin');
       fs.mkdirSync(isolated,{recursive:true});
       for(const file of ['package.json','next.config.ts','tsconfig.json','postcss.config.mjs'])fs.copyFileSync(path.join(original,file),path.join(isolated,file));
       fs.symlinkSync(path.join(original,'node_modules'),path.join(isolated,'node_modules'),process.platform==='win32'?'junction':'dir');
       for(const directory of ['src','public'])fs.cpSync(path.join(original,directory),path.join(isolated,directory),{recursive:true});
       const previewOrigin='http://127.0.0.1:3116',log=fs.openSync(path.join(m4Workspace,'.tmp/m4-login-test-next.log'),'w');
       const child=require('node:child_process').spawn(process.execPath,[m4WebRequire.resolve('next/dist/bin/next'),'dev','--webpack','--hostname','127.0.0.1','--port','3116'],{
-        cwd:isolated,windowsHide:true,stdio:['ignore',log,log],env:{...process.env,NODE_ENV:'development',APP_ENV:'test',API_MODE:'live',API_BASE_URL:base+'/api/v1',SUPABASE_URL:issuer,SUPABASE_PUBLISHABLE_KEY:'sb_publishable_b5_fixture',WEB_ORIGIN:previewOrigin,NEXT_TELEMETRY_DISABLED:'1',ADMIN_LOGIN_WITHOUT_TOTP_UNTIL:new Date(Date.now()+3600000).toISOString()}
+        cwd:isolated,windowsHide:true,stdio:['ignore',log,log],env:{...process.env,NODE_ENV:'development',APP_ENV:'test',API_MODE:'live',API_BASE_URL:base+'/api/v1',SUPABASE_URL:issuer,SUPABASE_PUBLISHABLE_KEY:'sb_publishable_b5_fixture',WEB_ORIGIN:previewOrigin,PUBLIC_SITE_ORIGIN:origin,NEXT_TELEMETRY_DISABLED:'1',ADMIN_LOGIN_WITHOUT_TOTP_UNTIL:new Date(Date.now()+3600000).toISOString()}
       });
       try{
         const deadline=Date.now()+120000;let ready=false;
@@ -231,13 +243,21 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
       const setupUrl=localDatabaseUrl(process.env.TEST_DATABASE_URL);setupUrl.pathname='/'+name;
       await new DevelopmentWorkflowSetup({...fullConfig,databaseUrl:setupUrl.toString()}).prepare();
       const api=await createApp(fullConfig);await api.listen(0,'127.0.0.1');
-      const fs=require('node:fs'),path=require('node:path'),isolated=path.join(m4Workspace,'.tmp','m4-full-development-'+process.pid),original=path.join(m4Workspace,'apps/web');
+      const fs=require('node:fs'),path=require('node:path'),isolated=path.join(m4Workspace,'.tmp','m4-full-development-'+process.pid),original=path.join(m4Workspace,'apps/admin');
       fs.mkdirSync(isolated,{recursive:true});for(const file of ['package.json','next.config.ts','tsconfig.json','postcss.config.mjs'])fs.copyFileSync(path.join(original,file),path.join(isolated,file));
       fs.symlinkSync(path.join(original,'node_modules'),path.join(isolated,'node_modules'),process.platform==='win32'?'junction':'dir');
       for(const directory of ['src','public'])fs.cpSync(path.join(original,directory),path.join(isolated,directory),{recursive:true});
-      const fullOrigin='http://127.0.0.1:3117',log=fs.openSync(path.join(m4Workspace,'.tmp/m4-full-development.log'),'w');
-      const child=require('node:child_process').spawn(process.execPath,[m4WebRequire.resolve('next/dist/bin/next'),'dev','--webpack','--hostname','127.0.0.1','--port','3117'],{
-        cwd:isolated,windowsHide:true,stdio:['ignore',log,log],env:{...process.env,NODE_ENV:'development',APP_ENV:'test',API_MODE:'live',API_BASE_URL:(await api.getUrl())+'/api/v1',SUPABASE_URL:issuer,SUPABASE_PUBLISHABLE_KEY:'sb_publishable_b5_fixture',WEB_ORIGIN:fullOrigin,NEXT_TELEMETRY_DISABLED:'1',ADMIN_LOGIN_WITHOUT_TOTP_UNTIL:until}
+      const fullOrigin='http://127.0.0.1:3217',log=fs.openSync(path.join(m4Workspace,'.tmp/m4-full-development.log'),'w');
+      const child=require('node:child_process').spawn(process.execPath,[m4WebRequire.resolve('next/dist/bin/next'),'dev','--webpack','--hostname','127.0.0.1','--port','3217'],{
+        cwd:isolated,windowsHide:true,stdio:['ignore',log,log],env:{...process.env,NODE_ENV:'development',APP_ENV:'test',API_MODE:'live',API_BASE_URL:(await api.getUrl())+'/api/v1',SUPABASE_URL:issuer,SUPABASE_PUBLISHABLE_KEY:'sb_publishable_b5_fixture',WEB_ORIGIN:fullOrigin,PUBLIC_SITE_ORIGIN:origin,NEXT_TELEMETRY_DISABLED:'1',ADMIN_LOGIN_WITHOUT_TOTP_UNTIL:until}
+      });
+      const publicDirectory=path.join(m4Workspace,'.tmp','m4-full-public-'+process.pid),publicOriginal=path.join(m4Workspace,'apps/web');
+      fs.mkdirSync(publicDirectory,{recursive:true});for(const file of ['package.json','next.config.ts','tsconfig.json','postcss.config.mjs'])fs.copyFileSync(path.join(publicOriginal,file),path.join(publicDirectory,file));
+      fs.symlinkSync(path.join(publicOriginal,'node_modules'),path.join(publicDirectory,'node_modules'),process.platform==='win32'?'junction':'dir');
+      for(const directory of ['src','public'])fs.cpSync(path.join(publicOriginal,directory),path.join(publicDirectory,directory),{recursive:true});
+      const publicOrigin='http://127.0.0.1:3117';
+      const publicChild=require('node:child_process').spawn(process.execPath,[m4WebRequire.resolve('next/dist/bin/next'),'dev','--webpack','--hostname','127.0.0.1','--port','3117'],{
+        cwd:publicDirectory,windowsHide:true,stdio:['ignore',log,log],env:{...process.env,NODE_ENV:'development',APP_ENV:'test',API_MODE:'live',API_BASE_URL:(await api.getUrl())+'/api/v1',WEB_ORIGIN:publicOrigin,ADMIN_ORIGIN:fullOrigin,NEXT_TELEMETRY_DISABLED:'1'}
       });
       try{
         const deadline=Date.now()+120000;let ready=false;
@@ -246,8 +266,9 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
         const owner=await browser.newContext();contexts.push(owner);const view=await owner.newPage();
         await view.goto(fullOrigin+'/admin/login');await view.getByLabel('Correo administrativo').fill('owner@example.invalid');await view.getByLabel('Contraseña',{exact:true}).fill(m4Password);
         await view.getByRole('button',{name:'Iniciar sesión',exact:true}).click();await view.waitForURL('**/admin/ordenes');await view.getByText('Prueba de desarrollo sin TOTP',{exact:true}).waitFor();
-        const buyer=await browser.newContext();contexts.push(buyer);const checkout=await buyer.newPage();
-        await checkout.goto(fullOrigin+'/rifas/demo-prueba-completa/participar');await checkout.getByRole('button',{name:'Confirmar cupo'}).click();await checkout.getByText('Cupo reservado temporalmente',{exact:true}).waitFor();
+        const publicWarmup=await globalThis.fetch(publicOrigin+'/rifas/demo-prueba-completa/participar',{signal:AbortSignal.timeout(120000)});await publicWarmup.text();assert.equal(publicWarmup.status,200);
+        const buyer=await browser.newContext();contexts.push(buyer);const checkout=await buyer.newPage();checkout.setDefaultNavigationTimeout(60000);
+        await checkout.goto(publicOrigin+'/rifas/demo-prueba-completa/participar');await checkout.getByRole('button',{name:'Confirmar cupo'}).click();await checkout.getByText('Cupo reservado temporalmente',{exact:true}).waitFor();
         await checkout.getByLabel('Nombre completo',{exact:true}).fill('CLIENTE DEMO DE DESARROLLO');await checkout.getByLabel('Teléfono con código de país').fill('+1 (809) 555-0100');await checkout.getByLabel('Correo electrónico',{exact:true}).fill('development-flow@example.invalid');
         const account=(await db.query("SELECT id FROM sorteos.bank_accounts WHERE is_demo AND bank_name='BANCO DEMO — NO EXISTE'")).rows[0].id;
         await checkout.getByLabel('Cuenta a la que transferiste').selectOption(account);await checkout.getByLabel('Referencia bancaria',{exact:true}).fill('DEMO-SIN-TRANSFERENCIA');await checkout.getByLabel('Fecha y hora de la transferencia',{exact:true}).fill(new Date(Date.now()-14460000).toISOString().slice(0,16));await checkout.getByRole('checkbox').check();
@@ -259,7 +280,7 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
         const inventory=(await db.query("SELECT count(*) FILTER(WHERE status='SOLD')::int AS sold,count(*) FILTER(WHERE status='RESERVED')::int AS reserved FROM sorteos.tickets WHERE raffle_id=$1",[row.raffle_id])).rows[0];assert.deepEqual(inventory,{sold:1,reserved:0});
         await db.query("UPDATE sorteos.development_admin_access SET created_at=now()-interval '2 hours',expires_at=now()-interval '1 hour' WHERE token_hash=$1",[createHash('sha256').update(cap).digest('hex')]);
         assert.equal((await owner.request.get(fullOrigin+'/admin/api/orders')).status(),403);
-      }finally{if(child.exitCode===null){child.kill();await Promise.race([new Promise(r=>child.once('exit',r)),new Promise(r=>setTimeout(r,5000))]);}fs.closeSync(log);await api.close();}
+      }finally{for(const process of [child,publicChild])if(process.exitCode===null){process.kill();await Promise.race([new Promise(r=>process.once('exit',r)),new Promise(r=>setTimeout(r,5000))]);}fs.closeSync(log);await api.close();}
     });
     await t.test('login y revisión se ejecutan también en Firefox y WebKit móvil',async()=>{
       for(const [engine,label]of [[firefox,'firefox'],[webkit,'webkit-mobile']]){
@@ -267,4 +288,16 @@ test('M4: web, API, PostgreSQL, JWT/JWKS y adaptadores locales Auth/Storage', {t
       }
     });
   }finally{for(const c of contexts)await c.close();await browser.close();}
+});
+
+test('separación: rutas públicas, login, enlaces anteriores y mutaciones sin relay administrativo',async()=>{
+  const oldPage=await fetch(origin+'/admin/ordenes',{redirect:'manual'});
+  assert.equal(oldPage.status,307);assert.equal(oldPage.headers.get('location'),adminBase+'/admin/ordenes');
+  for(const pathname of ['/admin/auth/login','/admin/api/orders']){
+    const response=await fetch(origin+pathname,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:'{}',redirect:'manual'});
+    assert.equal(response.status,404);assert.equal(response.headers.get('location'),null);
+  }
+  assert.equal((await fetch(adminBase+'/rifas')).status,404);
+  const login=await fetch(adminBase+'/admin/login');const html=await login.text();
+  assert.ok(html.includes(origin+'/'));assert.equal(login.headers.get('x-robots-tag'),'noindex, nofollow, noarchive');
 });

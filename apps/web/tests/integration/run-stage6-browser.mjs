@@ -28,7 +28,7 @@ replaceOnce("JSON.stringify({id:verified.payload.sub,is_anonymous:false})", "JSO
 source += `\nconst m4Workspace=${JSON.stringify(workspace)};\nconst m4WebRequire=require('node:module').createRequire(${JSON.stringify(path.join(workspace, "apps/web/package.json"))});\nconst m4Playwright=require(${JSON.stringify(webRequire.resolve("@playwright/test"))});\n`;
 const sharedSetup = fs.readFileSync(new URL("./m4-browser-scenarios.txt", import.meta.url), "utf8");
 const marker = sharedSetup.indexOf("test('M4: web"); if (marker < 0) throw new Error("Revisar arranque aislado de Next.");
-let browserSetup = sharedSetup.slice(0, marker).replace("'3115'", "'3117'").replace("WEB_ORIGIN:origin,", "WEB_ORIGIN:origin,PUBLIC_PRIZE_IMAGE_BASE_URL:base+'/api/v1/media',");
+let browserSetup = sharedSetup.slice(0, marker).replace("'3115'", "'3117'");
 if (checkoutProxy) browserSetup = browserSetup.replace("'/orden/confirmacion']", "'/orden/confirmacion','/api/v1/checkout-session']");
 source += browserSetup;
 source += fs.readFileSync(new URL("./stage6-browser-scenarios.txt", import.meta.url), "utf8");

@@ -1,3 +1,0 @@
-"use client";
-import { Alert, Button, ButtonLink, Card } from "@/components/ui";
-export default function AdminError({ retry }: { error: unknown; retry: () => void }) { return <div className="admin-standalone"><Card><h1>No se pudo cargar la administración</h1><Alert title="La información no está disponible" tone="error">Vuelve a intentarlo. Si el problema continúa, regresa al panel para comprobar tu acceso.</Alert><div className="admin-toolbar"><Button onClick={retry}>Volver a intentar</Button><ButtonLink className="button-secondary" href="/admin" prefetch={false}>Ir al panel</ButtonLink></div></Card></div>; }

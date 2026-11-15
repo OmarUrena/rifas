@@ -10,6 +10,14 @@ Cada hito entrega una función desde la base de datos y NestJS hasta Next.js. En
 
 Se trabaja desde la raíz actual y exclusivamente en `main`, por instrucción explícita del propietario. No crear ramas adicionales ni worktrees; no delegar a agentes salvo solicitud explícita. El historial de las ramas anteriores se conserva en la consolidación y el trabajo local antiguo se archiva como respaldo. Conservar los cambios locales existentes y guardar los avances en commits claros sobre `main`.
 
+## Separación autorizada de despliegues — 2026-11-15
+
+El propietario solicita separar la web pública del panel y documentar su publicación
+en Vercel. Se conservan `main`, API, datos y contrato; `apps/admin` es el consumidor
+administrativo independiente de `apps/web`. Es preparación de entrega operativa,
+sin declarar M7 ni verificación remota completados. Ver [entrega](SEPARACION_ADMIN.md),
+[guía](DESPLIEGUE_VERCEL.md) y [ADR 0042](decisions/0042-separate-admin-app.md).
+
 ## Secuencia única y punto de partida
 
 ### Ajustes de negocio autorizados — 2026-11-08
