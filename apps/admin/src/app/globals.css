@@ -22,7 +22,6 @@ svg { flex-shrink: 0; }
 .skip-link { position: fixed; top: .75rem; left: .75rem; transform: translateY(-180%); z-index: 100; background: var(--accent); color: #17130a; padding: .75rem 1rem; border-radius: 8px; }
 .skip-link:focus { transform: translateY(0); }
 .brand-logo { display: block; width: 210px; height: auto; }
-.brand-symbol { display: block; width: 40px; height: auto; flex-shrink: 0; }
 main { min-height: 65vh; }
 main:focus { outline: none; }
 .eyebrow { font-family: Arial, sans-serif; font-size: 11px; line-height: 1.5; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; color: var(--accent); margin-bottom: 14px; }

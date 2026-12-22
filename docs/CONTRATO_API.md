@@ -1,4 +1,4 @@
-# Contrato REST compartido — App Sorteos / API v1
+# Contrato REST compartido — BGsorteosrd / API v1
 
 Topología 2026-11-15: `apps/web` y `apps/admin` se despliegan por separado y
 consumen la misma API. No cambian endpoints, esquemas, estados ni OpenAPI. Login

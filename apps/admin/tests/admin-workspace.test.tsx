@@ -32,6 +32,8 @@ test("una bandeja vacía mantiene cabeceras y comunica el estado sin inventar ó
 test("el espacio administrativo marca la sección activa y permite abrir navegación móvil", () => {
   const session = { adminId: "test", role: "OWNER", mfaRequired: false, mfaVerifiedUntil: new Date(Date.now() + 600000).toISOString(), developmentAccessUntil: null } as AdminSession;
   render(<AdminFrame session={session}><h1>Gestión de órdenes</h1></AdminFrame>);
+  expect(screen.getByRole("img", { name: "BGsorteosrd" })).toHaveAttribute("src", "/brand/bgsorteosrd.svg");
+  expect(screen.getByRole("link", { name: /BGsorteosrd/ })).toHaveAttribute("href", "/admin");
   const nav = screen.getByRole("navigation", { name: "Administración" });
   expect(within(nav).getByRole("link", { name: "Órdenes y revisión" })).toHaveAttribute("aria-current", "page");
   const menu = screen.getByRole("button", { name: "Abrir navegación" });

@@ -1,5 +1,10 @@
 # Changelog
 
+## BGsorteosrd — 2026-12-22
+
+- Nueva marca en la web pública y el panel, con logos SVG, iconos y vista previa para compartir enlaces.
+- Nombre en nuevas altas TOTP y título de OpenAPI actualizados. Los factores existentes, el cliente tipado y los datos se conservan. Ver ADR 0043.
+
 ## Panel administrativo independiente — 2026-11-15
 
 - Panel Next.js en `apps/admin`, con login/MFA y BFF propios; web pública en `apps/web` y una sola API/datos compartidos.

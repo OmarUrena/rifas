@@ -1,3 +1,4 @@
+import { brandName } from "@sorteos/ui/brand";
 import { NextRequest, NextResponse } from "next/server";
 import { AdminError, authClient, failure, identity, jsonBody, privateHeaders, restoredAuth, sameOrigin, saveSession, tokens } from "@/features/admin/server";
 import { adminLoginDestination } from "@/lib/config";
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
           const result = await client.auth.mfa.unenroll({ factorId: factor.id });
           if (result.error) throw new AdminError("AUTH_UNAVAILABLE", 503);
         }
-        const result = await client.auth.mfa.enroll({ factorType: "totp", friendlyName: "App Sorteos" });
+        const result = await client.auth.mfa.enroll({ factorType: "totp", friendlyName: brandName });
         if (result.error) throw new AdminError("AUTH_UNAVAILABLE", 503);
         payload = { factorId: result.data.id, secret: result.data.totp.secret };
       }

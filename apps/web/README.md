@@ -1,4 +1,4 @@
-# Web pública — Bernal Sorteos
+# Web pública — BGsorteosrd
 
 Next.js para catálogo, rifas, cantidad/pre-reserva, compra con comprobante,
 confirmación protegida y consulta pública limitada. El panel administrativo se

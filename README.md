@@ -1,8 +1,7 @@
-# App Sorteos — paquete de implementación progresiva para Codex
+# BGsorteosrd
 
-Identidad visible: **Bernal Sorteos**. El kit del propietario se integra en el
-encabezado, pie, administración e iconos del navegador. Uso de archivos y
-alcance en [ADR 0040](docs/decisions/0040-bernal-sorteos-web-brand.md).
+Plataforma de rifas en República Dominicana. El [logo para fondo oscuro](apps/web/public/brand/bgsorteosrd.svg), [logo para fondo claro](apps/web/public/brand/bgsorteosrd-claro.svg) y [monograma](apps/web/public/brand/bg.svg) se basan en la imagen del propietario. Para regenerar las variantes, los iconos y la [vista previa al compartir](apps/web/src/app/opengraph-image.png), ejecuta `node scripts/generate-brand.mjs`. Ver [ADR 0043](docs/decisions/0043-bgsorteosrd.md).
+
 La web pública usa Plus Jakarta Sans, con títulos en negrita y carga local de
 una única familia; ver [ADR 0041](docs/decisions/0041-plus-jakarta-public-typography.md).
 

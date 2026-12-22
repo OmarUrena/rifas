@@ -1,4 +1,4 @@
-# Panel administrativo — Bernal Sorteos
+# Panel administrativo — BGsorteosrd
 
 Aplicación Next.js independiente. Comparte API y datos con `apps/web`; no sirve
 catálogo, checkout ni consulta pública. Las rutas continúan bajo `/admin`.

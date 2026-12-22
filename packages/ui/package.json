@@ -7,6 +7,7 @@
     ".": "./src/ui/index.tsx",
     "./icon": "./src/ui/icon.tsx",
     "./toast": "./src/ui/toast.tsx",
+    "./brand": "./src/brand.ts",
     "./brand-logo": "./src/brand-logo.tsx",
     "./format": "./src/format.ts",
     "./blessed-numbers": "./src/blessed-numbers.tsx"

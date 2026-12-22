@@ -1,24 +1,24 @@
 .admin-app {
   color-scheme: light;
   --ink: #172437; --muted: #5c6b7e; --paper: #f5f7fb; --surface: #fff;
-  --elevated: #edf2f8; --line: #dce3ec; --control: #a7b5c6; --accent: #2459c5; --radius: 10px;
+  --elevated: #edf2f8; --line: #dce3ec; --control: #a7b5c6; --accent: #c2001c; --radius: 10px;
   min-height: 100dvh; background: var(--paper); color: var(--ink);
   font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 14px; line-height: 1.55;
 }
 .admin-app main { min-height: 100dvh; }
-.admin-app .skip-link { background: #2459c5; color: #fff; }
+.admin-app .skip-link { background: var(--accent); color: #fff; }
 .admin-app h1, .admin-app h2, .admin-app h3 { font-family: inherit; font-weight: 650; letter-spacing: -.025em; text-wrap: pretty; line-height: 1.3; color: var(--ink); }
 .admin-app h1 { font-size: clamp(25px, 2.5vw, 32px); margin-bottom: 8px; }
 .admin-app h2 { font-size: 18px; margin-bottom: 10px; }
 .admin-app h3 { font-size: 15px; margin-bottom: 12px; }
 .admin-app p { color: var(--muted); margin-bottom: 14px; }
 .admin-app a { text-decoration-thickness: 1px; }
-.admin-app :focus-visible { outline: 3px solid #3675e8; outline-offset: 3px; }
+.admin-app :focus-visible { outline: 3px solid #eb314b; outline-offset: 3px; }
 .admin-app input, .admin-app select, .admin-app textarea, .admin-app button { font: inherit; }
 .admin-app .container { width: 100%; max-width: none; margin: 0; }
 .admin-app .card { background: #fff; border: 1px solid var(--line); padding: 24px; border-radius: 10px; box-shadow: 0 2px 3px #17243703; }
-.admin-app .button { min-height: 42px; padding: 10px 16px; gap: 8px; border-radius: 7px; background: #2459c5; border: 1px solid #2459c5; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px #182c4510; }
-.admin-app .button:hover { background: #1948a8; filter: none; }
+.admin-app .button { min-height: 42px; padding: 10px 16px; gap: 8px; border-radius: 7px; background: var(--accent); border: 1px solid var(--accent); color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px #182c4510; }
+.admin-app .button:hover { background: #a40017; filter: none; }
 .admin-app .button-secondary { background: #fff; color: #34455d; border-color: #c9d3e0; box-shadow: none; }
 .admin-app .button-secondary:hover { background: #f1f5fa; border-color: #9dafc5; }
 .admin-app .button-danger { color: #ad2929; border-color: #e7bbbb; background: #fff; }
@@ -38,25 +38,26 @@
 .admin-app .admin-status[data-status=NEEDS_RESOLUTION] { background: #fff0eb; color: #a04229; border-color: #f3d2c8; }
 .admin-app .admin-toolbar { gap: 10px 14px; margin-block: 16px; }
 .admin-app .admin-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100dvh; }
-.admin-app .admin-sidebar { background: #112139; color: #d4dfef; height: 100dvh; position: sticky; top: 0; display: flex; flex-direction: column; padding: 28px 18px 20px; }
-.admin-app .admin-brand { display: inline-flex; gap: 11px; align-items: center; color: #fff; font-size: 18px; font-weight: 650; text-decoration: none; letter-spacing: -.03em; }
-.admin-app .admin-brand { min-height: 44px; }
-.admin-app .admin-brand small { display: block; color: #a7b8d0; font-weight: 400; font-size: 11px; letter-spacing: .02em; margin-top: 1px; }
+.admin-app .admin-sidebar { background: #101114; color: #ebecf0; height: 100dvh; position: sticky; top: 0; display: flex; flex-direction: column; padding: 28px 18px 20px; }
+.admin-app .admin-brand { display: flex; width: fit-content; max-width: 100%; flex-direction: column; gap: 6px; color: #fff; text-decoration: none; min-height: 44px; }
+.admin-app .admin-brand .brand-logo { width: 194px; }
+.admin-app .admin-access-brand .brand-logo { width: min(280px, 60vw); }
+.admin-app .admin-brand small { color: #c5c7cd; font-weight: 500; font-size: 11px; letter-spacing: .06em; padding-left: 2px; }
 .admin-app .admin-sidebar-body { display: flex; flex: 1; min-height: 0; flex-direction: column; margin-top: 42px; }
-.admin-app .admin-nav-label { color: #8ea5c5; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; padding-inline: 12px; margin-bottom: 12px; }
+.admin-app .admin-nav-label { color: #b6b8c0; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; padding-inline: 12px; margin-bottom: 12px; }
 .admin-app .admin-sidebar nav { display: grid; gap: 5px; }
-.admin-app .admin-sidebar nav a { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 46px; border-radius: 7px; font-size: 13px; font-weight: 500; color: #b9c9e0; text-decoration: none; }
-.admin-app .admin-sidebar nav a:hover { background: #1d304e; color: #fff; }
-.admin-app .admin-sidebar nav a[aria-current=page] { background: #244577; color: #fff; box-shadow: inset 3px 0 #6c9dff; }
+.admin-app .admin-sidebar nav a { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 46px; border-radius: 7px; font-size: 13px; font-weight: 500; color: #ced0d6; text-decoration: none; }
+.admin-app .admin-sidebar nav a:hover { background: #26282d; color: #fff; }
+.admin-app .admin-sidebar nav a[aria-current=page] { background: #410f19; color: #fff; box-shadow: inset 3px 0 #ff344c; }
 .admin-app .admin-sidebar nav svg { width: 19px; height: 19px; }
-.admin-app .admin-sidebar-footer { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: center; margin-top: auto; padding: 20px 8px 0; border-top: 1px solid #2e405a; }
-.admin-app .admin-sidebar-footer strong { font-size: 12px; color: #e3ebf7; }
-.admin-app .admin-sidebar-footer small { display: block; font-size: 10px; color: #9eb1cc; }
+.admin-app .admin-sidebar-footer { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: center; margin-top: auto; padding: 20px 8px 0; border-top: 1px solid #3c3d44; }
+.admin-app .admin-sidebar-footer strong { font-size: 12px; color: #ebecf0; }
+.admin-app .admin-sidebar-footer small { display: block; font-size: 10px; color: #b6b8c0; }
 .admin-app .admin-sidebar-footer > div:last-child { grid-column: 1 / -1; }
-.admin-app .admin-account-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #243b5b; }
+.admin-app .admin-account-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #2c2e34; }
 .admin-app .admin-account-icon svg { width: 17px; height: 17px; }
-.admin-app .admin-sidebar-footer .button { width: 100%; white-space: nowrap; color: #d4dfef; border-color: #3b5070; background: transparent; min-height: 38px; font-size: 12px; }
-.admin-app .admin-sidebar-footer .button:hover { background: #203653; }
+.admin-app .admin-sidebar-footer .button { width: 100%; white-space: nowrap; color: #ebecf0; border-color: #62636b; background: transparent; min-height: 38px; font-size: 12px; }
+.admin-app .admin-sidebar-footer .button:hover { background: #292b31; }
 .admin-app .admin-menu-toggle { display: none; }
 .admin-app .admin-workspace { min-width: 0; }
 .admin-app .admin-topbar { height: 73px; display: flex; justify-content: space-between; align-items: center; gap: 20px; background: #fff; padding-inline: 34px; border-bottom: 1px solid var(--line); }
@@ -79,7 +80,7 @@
 .admin-app .admin-form textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
 .admin-app input::placeholder, .admin-app textarea::placeholder { color: #77869a; }
 .admin-app .admin-form input:disabled, .admin-app .admin-form select:disabled, .admin-app .admin-form textarea:disabled { opacity: 1; background: #f2f5f9; color: #66758a; border-color: #d8e0eb; }
-.admin-app .admin-form input[type=checkbox] { width: 18px; height: 18px; accent-color: #2459c5; margin-top: 2px; }
+.admin-app .admin-form input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); margin-top: 2px; }
 .admin-app .admin-check { gap: 10px; align-items: flex-start; font-size: 12px; color: #43536b; line-height: 1.6; margin-block: 16px; }
 .admin-app .admin-check input { flex-shrink: 0; }
 .admin-app .admin-filter-panel { padding: 20px 22px; margin-bottom: 22px; }
@@ -89,7 +90,7 @@
 .admin-app .admin-filters .field { margin-bottom: 0; }
 .admin-app .admin-filter-note { font-size: 11px; margin: 12px 0 0; }
 .admin-app .admin-raffle-select-tools { font-size: 11px; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.admin-app .admin-raffle-select-tools button { color: #2459c5; background: none; border: 0; font-size: 11px; padding: 4px 0; text-decoration: underline; }
+.admin-app .admin-raffle-select-tools button { color: var(--accent); background: none; border: 0; font-size: 11px; padding: 4px 0; text-decoration: underline; }
 .admin-app .admin-table-panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .admin-app .admin-table-heading { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--line); }
 .admin-app .admin-table-heading h2 { font-size: 15px; margin: 0; }
@@ -102,7 +103,7 @@
 .admin-app .admin-data-table tbody tr:last-child > * { border-bottom: 0; }
 .admin-app .admin-data-table tbody tr:hover { background: #f8faff; }
 .admin-app .admin-data-table th[scope=row] { max-width: 270px; }
-.admin-app .admin-data-table a { color: #2459c5; font-weight: 600; text-decoration: none; }
+.admin-app .admin-data-table a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .admin-app .admin-data-table a:hover { text-decoration: underline; }
 .admin-app .admin-data-table small { display: block; font-weight: 400; color: #607087; font-size: 11px; margin-top: 5px; }
 .admin-app .admin-data-table .numeric { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -172,7 +173,7 @@
 .admin-app .admin-field-notes { padding-left: 17px; margin: 14px 0 0; color: #63758d; font-size: 12px; }
 .admin-app .admin-field-notes li { margin-bottom: 14px; }
 .admin-app .raffle-preview { background: #fff; padding: 24px; border: 1px solid #9ab7e5; }
-.admin-app .raffle-preview .eyebrow { color: #2459c5; }
+.admin-app .raffle-preview .eyebrow { color: var(--accent); }
 .admin-app .admin-detail-grid { gap: 22px; margin-block: 22px; }
 .admin-app .admin-order-overview { display: flex; justify-content: space-between; align-items: center; gap: 20px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; margin-bottom: 22px; }
 .admin-app .admin-order-overview h2 { font-size: 16px; font-family: Consolas, monospace; margin-bottom: 5px; overflow-wrap: anywhere; }
@@ -191,7 +192,7 @@
 .admin-app .admin-history { font-size: 12px; padding-left: 20px; }
 .admin-app .admin-history li { border-color: #e1e7f0; padding-block: 16px; }
 .admin-app .admin-history p { margin-block: 6px; font-size: 12px; }
-.admin-app .admin-dialog { color-scheme: light; width: min(650px, calc(100vw - 24px)); background: #fff; border: 1px solid #cbd5e3; border-radius: 12px; padding: 28px; box-shadow: 0 22px 80px #11213945; color: #172437; }
+.admin-app .admin-dialog { color-scheme: light; width: min(650px, calc(100vw - 24px)); background: #fff; border: 1px solid #cbd5e3; border-radius: 12px; padding: 28px; box-shadow: 0 22px 80px #10111445; color: #172437; }
 .admin-app .admin-dialog::backdrop { background: #0b172d8f; backdrop-filter: blur(2px); }
 .admin-app .admin-dialog h2 { font-size: 21px; margin-bottom: 8px; }
 .admin-app .admin-dialog > p { font-size: 12px; }
@@ -207,12 +208,12 @@
 .admin-app .admin-export-note ul { padding-left: 18px; color: #62738c; font-size: 12px; }
 .admin-app .admin-export-note li { margin-block: 10px; }
 .admin-app .admin-access { display: grid; grid-template-columns: minmax(300px, .8fr) 1.2fr; min-height: 100dvh; }
-.admin-app .admin-access-brand { background: #112139; color: #e2eafa; display: flex; flex-direction: column; justify-content: space-between; padding: 42px clamp(30px, 5vw, 78px); }
+.admin-app .admin-access-brand { background: #101114; color: #e2eafa; display: flex; flex-direction: column; justify-content: space-between; padding: 42px clamp(30px, 5vw, 78px); }
 .admin-app .admin-access-brand > div { margin-block: 70px; }
 .admin-app .admin-access-brand h2 { color: #fff; font-size: clamp(28px, 3vw, 40px); font-weight: 550; line-height: 1.3; margin-block: 24px 16px; }
-.admin-app .admin-access-brand p { color: #aec1db; font-size: 14px; max-width: 310px; line-height: 1.8; }
-.admin-app .admin-access-brand > small { color: #9bafcc; font-size: 11px; }
-.admin-app .admin-access-symbol { width: 54px; height: 54px; display: grid; place-items: center; border: 1px solid #38577c; border-radius: 13px; color: #a4c5ff; }
+.admin-app .admin-access-brand p { color: #d2d3d6; font-size: 14px; max-width: 310px; line-height: 1.8; }
+.admin-app .admin-access-brand > small { color: #bcbec5; font-size: 11px; }
+.admin-app .admin-access-symbol { width: 54px; height: 54px; display: grid; place-items: center; border: 1px solid #73313a; border-radius: 13px; color: #ff737d; }
 .admin-app .admin-access-symbol svg { width: 26px; height: 26px; }
 .admin-app .admin-access-content { display: flex; align-items: center; justify-content: center; padding: 56px 40px; background: #f6f8fc; }
 .admin-app .admin-access-form { width: 100%; max-width: 430px; }
@@ -242,8 +243,8 @@
 @media (max-width: 767px) {
   .admin-app .admin-shell { display: block; }
   .admin-app .admin-sidebar { height: auto; position: relative; padding: 18px 20px; display: grid; grid-template-columns: 1fr auto; align-items: center; }
-  .admin-app .admin-brand { font-size: 17px; }
-  .admin-app .admin-menu-toggle { display: flex; width: 42px; height: 42px; padding: 10px; border-color: #3b5373; background: transparent; }
+  .admin-app .admin-brand .brand-logo { width: min(194px, 58vw); }
+  .admin-app .admin-menu-toggle { display: flex; width: 42px; height: 42px; padding: 10px; border-color: #62636b; background: transparent; }
   .admin-app .admin-menu-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .admin-app .admin-menu-toggle svg { width: 20px; height: 20px; }
   .admin-app .admin-sidebar-body { display: none; grid-column: 1 / -1; margin-top: 24px; }

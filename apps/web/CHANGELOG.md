@@ -1,5 +1,9 @@
 # Cambios de frontend
 
+## BGsorteosrd — 2026-12-22
+
+- Nueva marca en la web pública y el panel, con logos SVG, iconos y vista previa para compartir enlaces.
+
 ## Tipografía Plus Jakarta Sans — 2026-11-14
 
 - Fuente pública unificada: títulos en negrita 700, énfasis sin cursiva y textos/controles con la familia local existente.

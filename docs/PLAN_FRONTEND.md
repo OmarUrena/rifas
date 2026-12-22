@@ -1,4 +1,4 @@
-# Plan de acción Frontend — App Sorteos (Next.js App Router)
+# Plan de acción Frontend — BGsorteosrd (Next.js App Router)
 
 **Etapa 6 (2026-11-08):** compra pública simplificada conectada a la proyección `canPurchase` de NestJS y al checkout existente. Alcance, contrato y evidencia en [AJUSTES_NEGOCIO_FASE_6.md](AJUSTES_NEGOCIO_FASE_6.md). No modifica el esquema ni las transiciones financieras.
 

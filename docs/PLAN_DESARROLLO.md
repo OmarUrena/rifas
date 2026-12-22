@@ -1,4 +1,4 @@
-# Plan de desarrollo integrado — App Sorteos
+# Plan de desarrollo integrado — BGsorteosrd
 
 Fecha: 2026-11-05. Modalidad acordada: una sola sesión, una carpeta principal y una secuencia de hitos que incluyen backend y frontend.
 

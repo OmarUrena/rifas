@@ -1,4 +1,5 @@
 "use client";
+import { brandName } from "@sorteos/ui/brand";
 import { useEffect, useState, type FormEvent } from "react";
 import { Alert, Button, Card, Input } from "@sorteos/ui";
 import { authPost, navigateAdmin } from "./client";
@@ -66,7 +67,7 @@ export function MfaForm() {
     {error && <Alert tone="error" title="No se pudo verificar">{error}</Alert>}
     {!factors && !error && <p role="status">Consultando aplicaciones registradas…</p>}
     {factors?.length === 0 && !secret && <><p>Configura una aplicación autenticadora para proteger el acceso financiero.</p><Button disabled={busy} onClick={enroll}>Configurar autenticador</Button></>}
-    {secret && <Alert title="Añadir cuenta manualmente"><p>En tu aplicación autenticadora añade una cuenta TOTP llamada App Sorteos usando esta clave. No la compartas.</p><code className="admin-secret">{secret}</code><p>La clave desaparece al salir de esta pantalla.</p></Alert>}
+    {secret && <Alert title="Añadir cuenta manualmente"><p>En tu aplicación autenticadora añade una cuenta TOTP llamada {brandName} usando esta clave. No la compartas.</p><code className="admin-secret">{secret}</code><p>La clave desaparece al salir de esta pantalla.</p></Alert>}
     {factorId && <form method="post" onSubmit={verify} className="admin-form" aria-busy={busy}><fieldset disabled={busy}>
       {(factors?.length ?? 0) > 1 && <label className="field">Aplicación<select value={factorId} onChange={e => setFactorId(e.target.value)}>{factors?.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>}
       <Input id="admin-totp" name="code" label="Código de autenticación" inputMode="numeric" pattern="[0-9]{6}" minLength={6} maxLength={6} autoComplete="one-time-code" required />

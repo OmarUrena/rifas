@@ -1,3 +1,4 @@
+import { brandName } from "@sorteos/ui/brand";
 import Link from "next/link";
 import { PrizeImage as Image } from "@/features/raffles/prize-image";
 import { CatalogFailure } from "@/features/raffles/catalog-failure";
@@ -11,7 +12,7 @@ export default async function HomePage() {
   const featured = items.find(item => item.featured) ?? items[0];
   const image = featured?.images[0];
   return <><SectionContainer>
-    <div className="home-intro"><div><p className="eyebrow">Bernal Sorteos · República Dominicana</p><h1 id="hero-title">Grandes premios.<br /><em>Nuevas historias.</em></h1></div><div className="home-intro-description"><p>Tu próxima gran ilusión puede empezar aquí. Descubre cada premio y conoce sus reglas antes de participar.</p><Link href="/ayuda" className="text-link">Cómo funciona <Icon name="arrow" /></Link></div></div>
+    <div className="home-intro"><div><p className="eyebrow">{brandName} · República Dominicana</p><h1 id="hero-title">Grandes premios.<br /><em>Nuevas historias.</em></h1></div><div className="home-intro-description"><p>Tu próxima gran ilusión puede empezar aquí. Descubre cada premio y conoce sus reglas antes de participar.</p><Link href="/ayuda" className="text-link">Cómo funciona <Icon name="arrow" /></Link></div></div>
     <section className={`hero ${image ? "hero-photographic" : "hero-offline"}`} aria-labelledby="hero-title">
       {image && <Image src={image.src} alt="" fill preload sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1263px) calc(100vw - 64px), 1200px" className="hero-photo" />}
       <div className="hero-shade" />

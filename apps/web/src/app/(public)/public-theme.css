@@ -156,6 +156,10 @@
   .public-app .raffle-card .blessed-preview { margin-block: 12px; padding: 10px; }
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+  .public-app .header .brand-logo { width: 200px; }
+  .public-app .desktop-nav { gap: 20px; }
+}
 @media (max-width: 1023px) {
   .public-app .container { width: calc(100% - 64px); }
   .public-app .home-intro { gap: 32px; }

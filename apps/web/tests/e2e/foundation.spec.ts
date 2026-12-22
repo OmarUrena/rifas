@@ -66,3 +66,28 @@ test("admin no expone datos y las rutas inexistentes devuelven 404", async ({ pa
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();
 });
+
+test("identidad, navegación y recursos de BGsorteosrd", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("BGsorteosrd · República Dominicana");
+  await expect(page.locator('meta[name="application-name"]')).toHaveAttribute("content", "BGsorteosrd");
+  const links = page.getByRole("link", { name: "BGsorteosrd · Inicio" });
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute("href", "/");
+    const logo = link.getByRole("img", { name: "BGsorteosrd" });
+    await logo.scrollIntoViewIfNeeded();
+    await logo.evaluate((img: HTMLImageElement) => img.decode());
+    await expect(logo).toHaveAttribute("src", "/brand/bgsorteosrd.svg");
+  }
+  const header = page.locator(".header-inner");
+  expect(await header.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  for (const selector of ['link[rel="icon"][type="image/svg+xml"]', 'link[rel="apple-touch-icon"]', 'meta[property="og:image"]']) {
+    const path = await page.locator(selector).first().getAttribute(selector.startsWith("link") ? "href" : "content");
+    expect(path).toBeTruthy();
+    const url = new URL(path!, page.url());
+    const response = await page.request.get(url.pathname + url.search);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toMatch(/^image\//);
+  }
+});

@@ -8,10 +8,7 @@ Exportaciones: componentes base, iconos, notificaciones, marca, formatos monetar
 y de fecha y presentación de números bendecidos con tipos del cliente generado.
 No contiene sesiones, Auth ni acceso directo a datos o almacenamiento.
 
-Cada aplicación conserva sus estilos y assets públicos de marca. Si se actualizan
-los SVG de marca, mantener las copias de `apps/web/public/brand` y
-`apps/admin/public/brand` coherentes. Cambios del paquete pueden requerir reconstruir
-ambas aplicaciones.
+La marca usa `@sorteos/ui/brand` y `@sorteos/ui/brand-logo`. Para sincronizar las dos aplicaciones tras cambiar el SVG maestro, ejecuta `node scripts/generate-brand.mjs` desde la raíz. Reconstruye ambas aplicaciones.
 
 Desde la raíz: `pnpm --filter @sorteos/ui lint` y
 `pnpm --filter @sorteos/ui typecheck`. Las pruebas de componentes se ejecutan en

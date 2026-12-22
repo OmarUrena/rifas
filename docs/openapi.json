@@ -7471,7 +7471,7 @@
     }
   },
   "info": {
-    "title": "App Sorteos API",
+    "title": "BGsorteosrd API",
     "description": "Etapa 6: compra pública simplificada y disponibilidad informativa calculada por servidor; conserva comprobante obligatorio, idempotencia y consulta protegida.",
     "version": "0.12.1",
     "contact": {}
