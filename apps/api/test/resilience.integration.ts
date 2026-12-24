@@ -109,6 +109,8 @@ test('S06 M6: pg_dump custom + pg_restore en DB nueva conservan datos, inventari
   const restoredName=`${name}_restore`,restoreUrl=new URL(url);restoreUrl.pathname=`/${restoredName}`;
   const archive=join(reports,`demo-${process.pid}.dump`),started=performance.now();
   const expected=await snapshot(db);
+  const migrationHistory='SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version';
+  const expectedMigrations=(await db.query(migrationHistory)).rows;
   pgTool('pg_dump',url,['--format=custom','--no-owner','--schema=sorteos','--schema=supabase_migrations','--file',archive]);
   const archiveHash=createHash('sha256').update(await readFile(archive)).digest('hex');
   assert.ok(pgTool('pg_restore',url,['--list',archive]).includes('sorteos'));
@@ -117,6 +119,7 @@ test('S06 M6: pg_dump custom + pg_restore en DB nueva conservan datos, inventari
   try{
     pgTool('pg_restore',restoreUrl,['--dbname',restoredName,'--exit-on-error','--single-transaction','--no-owner',archive]);
     await restored.connect();assert.deepEqual(await snapshot(restored),expected);
+    assert.deepEqual((await restored.query(migrationHistory)).rows,expectedMigrations);
     const rls=await restored.query("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname='sorteos' AND rowsecurity");
     assert.equal(rls.rows[0].n,26);
     // Plain PostgreSQL fixtures need not have Supabase's anon/authenticated roles.
@@ -131,7 +134,7 @@ test('S06 M6: pg_dump custom + pg_restore en DB nueva conservan datos, inventari
     await assert.rejects(()=>restored.query("INSERT INTO sorteos.tickets(raffle_id,number) SELECT raffle_id,number FROM sorteos.tickets LIMIT 1"),{code:'23505'});
     await assert.rejects(()=>restored.query("UPDATE sorteos.raffles SET status='DRAWN'"),{code:'23514'});
     migrateLocal(restoreUrl.toString());
-    assert.equal((await restored.query('SELECT count(*)::int AS n FROM supabase_migrations.schema_migrations')).rows[0].n,16);
+    assert.deepEqual((await restored.query(migrationHistory)).rows,expectedMigrations);
     const report={scenario:'S06',result:'PASS',tables:26,archiveSha256:archiveHash,durationMs:Math.round(performance.now()-started),
       pendingOrderPreserved:true,rls:true,constraints:true,storageBytes:'NOT_INCLUDED_IN_SQL_BACKUP'};
     await writeFile(join(reports,'restore.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
