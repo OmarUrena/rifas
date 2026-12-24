@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Headers, HttpCode, HttpException, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { isUUID } from 'class-validator';
-import { UpdateFundraisingTargetDto, FundraisingTargetResultDto } from './catalog.dto';
+import { UpdateFundraisingTargetDto, FundraisingTargetResultDto, PublishBankAccountDto, PublishedBankAccountDto } from './catalog.dto';
 import { AdminGuard, AdminRequest } from '../auth/admin.guard';
 import { CatalogService } from './catalog.service';
 import { AdminPageQueryDto, AdminRaffleDto, AdminRafflePageDto, AvailabilityDto, CreateRaffleDto,
@@ -25,6 +25,19 @@ export class PublicBankAccountsController {
   constructor(private readonly catalog:CatalogService) {}
   @Get('public') @ApiOkResponse({type:PublicBankAccountsDto})
   list() { return this.catalog.bankAccounts(); }
+}
+
+@ApiTags('admin-bank-accounts')
+@ApiBearerAuth()
+@UseGuards(AdminGuard)
+@Controller('admin/bank-accounts')
+export class AdminBankAccountsController {
+  constructor(private readonly catalog:CatalogService) {}
+
+  @Post() @HttpCode(200) @ApiOkResponse({type:PublishedBankAccountDto})
+  publish(@Body() body:PublishBankAccountDto, @Req() request:AdminRequest) {
+    return this.catalog.publishBankAccount(body, request.admin, request.adminProof, String(request.res?.getHeader('X-Request-Id')));
+  }
 }
 
 @ApiTags('admin-raffles')

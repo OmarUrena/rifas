@@ -12,9 +12,9 @@ INSERT INTO sorteos.raffles(inventory_policy,id, slug, title, description, prize
   100, 10025, 1, 20, 'Solo demostración; no transferir dinero.', 'DEMO-1')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO sorteos.bank_accounts(id, bank_name, holder_name, account_type, account_display, is_demo)
+INSERT INTO sorteos.bank_accounts(id, bank_name, holder_name, account_type, account_display, holder_document, is_demo)
 VALUES ('00000000-0000-4000-8000-000000000200','BANCO DEMO — NO EXISTE','TITULAR DEMO — NO REAL',
-  'DEMO','SIN CUENTA REAL — NO TRANSFERIR',true) ON CONFLICT (id) DO NOTHING;
+  'DEMO','SIN CUENTA REAL — NO TRANSFERIR',NULL,true) ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO sorteos.customers(id, name, phone, email, is_demo)
 VALUES ('00000000-0000-4000-8000-000000000300','CLIENTE DEMO — NO REAL','+18095550100',

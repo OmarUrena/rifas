@@ -348,7 +348,7 @@ main:focus { outline: none; }
 .checkout-panel input { width: 100%; }
 .checkout-panel .quantity-button { padding: 0; min-height: 48px; margin-top: 22px; }
 .checkout-panel .quantity-field { margin-block: 24px; }
-.checkout-summary, .bank-account { margin-block: 24px; }
+.checkout-summary { margin-block: 24px; }
 .checkout-summary > div, .bank-account > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding-block: 12px; border-bottom: 1px solid var(--line); }
 .checkout-summary dd, .bank-account dd { margin: 0; overflow-wrap: anywhere; }
 .checkout-summary dt, .bank-account dt { color: var(--muted); }
@@ -358,6 +358,16 @@ main:focus { outline: none; }
 .timer-warning { border-color: #ffb7a8; }
 .checkout-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 20px; }
 .bank-preview { border-top: 1px solid var(--line); padding-top: 24px; }
+.bank-accounts { display: grid; gap: 12px; margin-top: 16px; }
+.bank-account-card { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.bank-account-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+.bank-account-heading h4 { margin: 0; overflow-wrap: anywhere; }
+.bank-account-logo { display: grid; place-items: center; padding: 5px 8px; border-radius: 7px; background: #fff; }
+.bank-account-logo img { width: 112px; height: 34px; object-fit: contain; }
+.bank-account { margin-block: 8px 12px; }
+.bank-account > div { gap: 2px 12px; padding-block: 7px; }
+.bank-account dd { font-variant-numeric: tabular-nums; }
+.bank-account-card .button { max-width: 100%; white-space: normal; }
 @media (min-width: 1024px) { .checkout-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
 
 .order-panel { grid-column: 1 / -1; }

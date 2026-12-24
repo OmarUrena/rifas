@@ -1,9 +1,10 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { PoolClient } from 'pg';
 import { DatabaseService } from '../database/database.service';
-import { AdminIdentity } from '../auth/admin.guard';
+import { AdminIdentity, AdminProof } from '../auth/admin.guard';
+import { FinancialAuthorization } from '../auth/financial.guard';
 import { AdminPageQueryDto, AdminRaffleDto, AvailabilityDto, CreateRaffleDto, PageQueryDto,
-  PatchRaffleDto, PublicBankAccountDto, RaffleDetailDto, RaffleMediaInputDto, RaffleStatus } from './catalog.dto';
+  PatchRaffleDto, PublicBankAccountDto, PublishBankAccountDto, RaffleDetailDto, RaffleMediaInputDto, RaffleStatus } from './catalog.dto';
 import { MediaService } from './media.service';
 import { APP_CONFIG, AppConfig } from '../config/config';
 import { developmentToken } from '../development/capability';
@@ -23,7 +24,8 @@ type MediaRow = {storage_key:string;alt:string;rights_confirmed:boolean};
 
 @Injectable()
 export class CatalogService {
-  constructor(private readonly db: DatabaseService, private readonly media: MediaService,@Inject(APP_CONFIG) private readonly config:AppConfig) {}
+  constructor(private readonly db: DatabaseService, private readonly media: MediaService,
+    @Inject(APP_CONFIG) private readonly config:AppConfig, private readonly financialAuth:FinancialAuthorization) {}
 
   private counts(client:PoolClient,id:string):Promise<AvailabilityDto> {return inventory(client,id);}
 
@@ -90,7 +92,43 @@ export class CatalogService {
       if(token){await client.query("SELECT set_config('app.development_mfa_token',$1,true)",[token]);demo=(await client.query<{valid:boolean}>('SELECT sorteos.development_checkout_valid() AS valid')).rows[0]?.valid===true;}
       return {items:(await client.query<PublicBankAccountDto>(`
       SELECT id,bank_name AS "bankName",account_type AS "accountType",account_display AS "accountDisplay",
-      holder_name AS "holderName",currency FROM sorteos.bank_accounts WHERE (active AND NOT is_demo) OR (is_demo AND $1) ORDER BY bank_name,id`,[demo])).rows};},true);
+      holder_name AS "holderName",holder_document AS "holderDocument",currency
+      FROM sorteos.bank_accounts WHERE (active AND NOT is_demo) OR (is_demo AND $1) ORDER BY bank_name,id`,[demo])).rows};},true);
+  }
+
+  async publishBankAccount(input:PublishBankAccountDto, actor:AdminIdentity, proof:AdminProof, requestId:string) {
+    if (actor.role !== 'OWNER') throw new ForbiddenException();
+    const bankName = input.bankName.trim().normalize('NFC');
+    const holderName = input.holderName.trim().normalize('NFC');
+    const accountNumber = input.accountDisplay;
+    return this.db.transaction(async client => {
+      await this.financialAuth.authorize(client, actor, proof, requestId);
+      // Serializa altas y reintentos, incluso cuando aún no hay una fila que bloquear.
+      await client.query("SELECT pg_advisory_xact_lock(hashtextextended(lower($1) || ':' || $2, 0))", [bankName, accountNumber]);
+      const existing = await client.query<{
+        id:string; holder_name:string; account_type:string; holder_document:string | null; active:boolean;
+      }>(`SELECT id, holder_name, account_type, holder_document, active
+          FROM sorteos.bank_accounts WHERE NOT is_demo AND lower(bank_name) = lower($1) AND account_display = $2`,
+      [bankName, accountNumber]);
+      const account = existing.rows[0];
+      if (account) {
+        if (existing.rows.length > 1 || !account.active || account.holder_name !== holderName ||
+            account.account_type !== input.accountType ||
+            (account.holder_document !== null && account.holder_document !== input.holderDocument)) {
+          throw new ConflictException();
+        }
+        if (account.holder_document === null) {
+          await client.query('UPDATE sorteos.bank_accounts SET holder_document = $2 WHERE id = $1',
+            [account.id, input.holderDocument]);
+        }
+        return { id:account.id };
+      }
+      const result = await client.query<{id:string}>(`
+        INSERT INTO sorteos.bank_accounts (bank_name, holder_name, account_type, account_display, holder_document, active)
+        VALUES ($1, $2, $3, $4, $5, true) RETURNING id`,
+      [bankName, holderName, input.accountType, accountNumber, input.holderDocument]);
+      return result.rows[0]!;
+    });
   }
 
   private validate(input:Pick<CreateRaffleDto,'minPurchase'|'maxPurchase'|'totalTickets'|'ticketPriceMinor'|'startsAt'|'endsAt'>):void {

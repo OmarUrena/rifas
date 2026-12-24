@@ -116,7 +116,20 @@ export class PublicBankAccountDto {
   @ApiProperty() accountType!: string;
   @ApiProperty() accountDisplay!: string;
   @ApiProperty() holderName!: string;
+  @ApiPropertyOptional({type:String,nullable:true,pattern:'^[0-9]{11}$',description:'Cédula autorizada para transferencias; nula para cuentas anteriores sin cédula y DEMO.'})
+  holderDocument?: string | null;
   @ApiProperty({enum:['DOP']}) currency!: 'DOP';
+}
+export enum TransferAccountType { SAVINGS='SAVINGS', CHECKING='CHECKING' }
+export class PublishBankAccountDto {
+  @ApiProperty({maxLength:100}) @IsString() @MaxLength(100) @Matches(/^(?=.*\S)[^\p{Cc}]+$/u) bankName!: string;
+  @ApiProperty({maxLength:180}) @IsString() @MaxLength(180) @Matches(/^(?=.*\S)[^\p{Cc}]+$/u) holderName!: string;
+  @ApiProperty({enum:TransferAccountType}) @IsEnum(TransferAccountType) accountType!: TransferAccountType;
+  @ApiProperty({pattern:'^[0-9]{1,34}$'}) @IsString() @Matches(/^[0-9]{1,34}$/) accountDisplay!: string;
+  @ApiProperty({pattern:'^[0-9]{11}$'}) @IsString() @Matches(/^[0-9]{11}$/) holderDocument!: string;
+}
+export class PublishedBankAccountDto {
+  @ApiProperty({format:'uuid'}) id!: string;
 }
 export class PublicBankAccountsDto {
   @ApiProperty({type:[PublicBankAccountDto]}) items!: PublicBankAccountDto[];

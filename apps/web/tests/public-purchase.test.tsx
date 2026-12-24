@@ -1,10 +1,28 @@
-import { render, screen } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
 import { RaffleCard } from '@/features/raffles/components';
 import { salesOpen } from '@/features/raffles/types';
 import { demoRaffles } from '@/fixtures/catalog';
 import { OrderSummary } from '@/features/orders/confirmation';
 import type { Order } from '@/features/orders/api';
+import { BankAccountCard } from '@/features/checkout/bank-account';
+
+test('muestra los datos de transferencia y el logo junto al nombre del banco',()=>{
+  const onCopy=vi.fn();
+  const bank={id:'demo',bankName:'Asociación Cibao',holderName:'TITULAR DEMO — NO REAL',
+    accountType:'SAVINGS',accountDisplay:'0000',holderDocument:'00000000000',currency:'DOP'} as const;
+  const {container,rerender}=render(<BankAccountCard bank={bank} onCopy={onCopy}/>);
+  expect(screen.getByRole('heading',{name:'Asociación Cibao'})).toBeInTheDocument();
+  expect(container.querySelector('img')).toHaveAttribute('src',expect.stringContaining('cibao.png'));
+  expect(screen.getByText('Ahorros')).toBeInTheDocument();
+  expect(screen.getByText('0000')).toBeInTheDocument();
+  expect(screen.getByText('00000000000')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'Copiar cuenta de Asociación Cibao'}));
+  expect(onCopy).toHaveBeenCalledOnce();
+  rerender(<BankAccountCard bank={{...bank,bankName:'BANCO DEMO',accountType:'DEMO',holderDocument:null}} onCopy={onCopy}/>);
+  expect(screen.queryByText('Cédula')).not.toBeInTheDocument();
+  expect(container.querySelector('img')).toBeNull();
+});
 test('Comprar lleva a la participación sin crear una reserva y no depende del 100%',()=>{
   render(<RaffleCard raffle={{...demoRaffles[0]!,demo:false,canPurchase:true,progressPercent:100}}/>);
   expect(screen.getByRole('link',{name:'Comprar'})).toHaveAttribute('href',`/rifas/${demoRaffles[0]!.slug}#participacion`);

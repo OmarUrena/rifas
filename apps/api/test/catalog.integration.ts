@@ -281,7 +281,8 @@ test('cuentas públicas excluyen las DEMO/inactivas y solo devuelven campos dest
     VALUES ('BANCO FIXTURE SIN EXISTENCIA','TITULAR DE PRUEBA','CHECKING','DEMO-SIN-NUMERO-REAL',true)`);
   const result=await (await request('bank-accounts/public',{token:null})).json() as {items:Record<string,unknown>[]};
   assert.equal(result.items.length,1);
-  assert.deepEqual(Object.keys(result.items[0]!).sort(),['accountDisplay','accountType','bankName','currency','holderName','id']);
+  assert.deepEqual(Object.keys(result.items[0]!).sort(),['accountDisplay','accountType','bankName','currency','holderDocument','holderName','id']);
+  assert.equal(result.items[0]!.holderDocument,null);
 });
 
 test('rol NestJS no puede modificar administradores ni consultar clientes/comprobantes',async()=>{

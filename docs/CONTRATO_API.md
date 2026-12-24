@@ -129,7 +129,18 @@ al operar holds y mediante un barrido periódico.
 RESERVED nunca se reclasifica por tiempo.
 
 ### `GET /bank-accounts/public`
-**200:** `{items:[{id,bankName,accountType,accountDisplay,holderName,currency:'DOP'}]}`. Solo cuentas publicadas por admin, datos destinados a recibir transferencias.
+**200:** `{items:[{id,bankName,accountType,accountDisplay,holderName,holderDocument,currency:'DOP'}]}`. Solo cuentas activas destinadas a recibir transferencias. `holderDocument` contiene la cédula del titular cuando se autorizó su publicación. Es `null` en cuentas históricas sin cédula y en DEMO. Respuesta sin caché.
+
+### `POST /admin/bank-accounts`
+
+Requiere sesión vigente de OWNER y MFA financiero reciente. El alta publica los
+datos de transferencia de inmediato. Recibe `bankName`, `holderName`,
+`accountType` (`SAVINGS` o `CHECKING`), `accountDisplay` (cadena de dígitos)
+y `holderDocument` (cadena de 11 dígitos de la cédula dominicana).
+
+**200:** `{id}`. Repetir el alta con los mismos datos conserva el UUID. Si una
+cuenta activa previa coincide y carece de cédula, se agrega la cédula al mismo
+registro. **409** si ya existe una cuenta inactiva o los datos difieren.
 
 ### `POST /checkout-session` — B3
 

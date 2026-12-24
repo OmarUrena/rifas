@@ -27,6 +27,12 @@ su contexto histórico; esta guía nueva prevalece para la ubicación del panel.
 
 ## Despliegue de la API en Vercel
 
+### Cuentas para transferencias
+
+El formulario de compra muestra banco, tipo, número, titular y cédula de la
+cuenta publicada. El alta se realiza desde la API con una sesión OWNER y MFA.
+Ver el [procedimiento de publicación y recuperación](docs/decisions/0044-bank-transfer-accounts.md).
+
 ### Comprobantes: `STORAGE_UNAVAILABLE`
 
 Desde OpenAPI 0.12.1, `RECEIPT_VALIDATION_UNAVAILABLE` distingue un fallo del

@@ -642,3 +642,36 @@ test('etapa 7: pendientes bloquean adjudicación y aprobar después del evento n
  assert.equal((await db.query('SELECT count(*)::int n FROM sorteos.lottery_results WHERE raffle_id=$1',[first.raffle])).rows[0].n,3);
  assert.equal((await db.query('SELECT eligible_order_id FROM sorteos.lottery_results WHERE id=$1',[unpaidId])).rows[0].eligible_order_id,null);
 });
+
+test('solo OWNER con MFA publica cuentas; los reintentos comparten identidad y la cédula se publica sin caché',async()=>{
+  const fixture={bankName:'BANCO DE PRUEBA — NO EXISTE',holderName:'TITULAR DEMO — NO REAL',
+    accountType:'CHECKING',accountDisplay:'0000',holderDocument:'00000000000'};
+  const publish=(body:typeof fixture, bearer=ownerToken, api=base)=>
+    request('bank-accounts',{method:'POST',body,token:bearer,api});
+  assert.equal((await publish(fixture,staffToken)).status,403);
+  assert.equal((await publish(fixture,await token(ownerSubject,{aal:'aal1'}))).status,403);
+  assert.equal((await publish({...fixture,holderDocument:'000000000000'})).status,400);
+  const [first, retry]=await Promise.all([publish(fixture),publish(fixture,ownerToken,peerBase)]);
+  assert.equal(first.status,200);
+  assert.equal(retry.status,200);
+  const result=await first.json() as unknown as {id:string};
+  assert.deepEqual(await retry.json(),result);
+  assert.equal((await publish({...fixture,holderName:'OTRO TITULAR DEMO'})).status,409);
+
+  const prior={...fixture,accountDisplay:'0001'};
+  const historical=await db.query<{id:string}>(`
+    INSERT INTO sorteos.bank_accounts (bank_name,holder_name,account_type,account_display,active)
+    VALUES ($1,$2,$3,$4,true) RETURNING id`,[prior.bankName,prior.holderName,prior.accountType,prior.accountDisplay]);
+  const filled=await publish(prior);
+  assert.equal(filled.status,200);
+  assert.deepEqual(await filled.json(),historical.rows[0]);
+
+  const response=await fetch(`${base}/api/v1/bank-accounts/public`);
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  const {items}=await response.json() as unknown as {items:Array<typeof fixture & {id:string;currency:string}>};
+  assert.deepEqual(items.find(item=>item.id===result.id),{...fixture,id:result.id,currency:'DOP'});
+  assert.deepEqual(items.find(item=>item.id===historical.rows[0]!.id),{...prior,...historical.rows[0],currency:'DOP'});
+  const audits=await db.query(`SELECT actor_id,action,metadata FROM sorteos.audit_logs
+    WHERE entity='bank_accounts' AND entity_id=$1`,[result.id]);
+  assert.deepEqual(audits.rows,[{actor_id:ownerId,action:'INSERT',metadata:{}}]);
+});

@@ -1,5 +1,10 @@
 # Changelog
 
+## Cuentas para transferencias — 2026-12-24
+
+- El formulario de compra muestra el banco con su logotipo, el tipo, el número, el titular y la cédula configurada.
+- Alta auditada mediante la API con OWNER y MFA. OpenAPI y cliente 0.13.0. Ver ADR 0044.
+
 ## BGsorteosrd — 2026-12-22
 
 - Nueva marca en la web pública y el panel, con logos SVG, iconos y vista previa para compartir enlaces.

@@ -1,6 +1,12 @@
 test('etapa 6: Comprar, formulario único, recuperación y confirmación móvil/escritorio',{timeout:360000},async()=>{
  const {chromium,expect}=m4Playwright, path=require('node:path'),fs=require('node:fs');
  const fixture=await order(1),slug='demo-'+fixture.raffle;
+ const published=await request('bank-accounts',{method:'POST',body:{
+  bankName:'Asociación Cibao',holderName:'TITULAR DEMO — NO REAL',
+  accountType:'SAVINGS',accountDisplay:'0000',holderDocument:'00000000000',
+ }});
+ assert.equal(published.status,200);
+ const publishedBankId=(await published.json()).id;
  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||undefined});
  const contexts:any[]=[];const output=path.join(m4Workspace,'.tmp/stage6-browser');fs.mkdirSync(output,{recursive:true});
  const count=async()=>Number((await db.query('SELECT count(*) FROM sorteos.orders WHERE raffle_id=$1',[fixture.raffle])).rows[0].count);
@@ -34,12 +40,16 @@ test('etapa 6: Comprar, formulario único, recuperación y confirmación móvil/
   await expect(page.locator('#resumen-cupo')).toBeFocused();
   await expect(page.getByRole('list',{name:'Números asignados a la orden'})).toHaveCount(0);
   await page.getByRole('button',{name:'Copiar cuenta de BANCO DEMO'}).click();await expect(page.getByText('Cuenta copiada.')).toBeVisible();
+  const bankCard=page.getByRole('article').filter({has:page.getByRole('heading',{name:'Asociación Cibao',exact:true})});
+  await expect(bankCard.getByText('Ahorros',{exact:true})).toBeVisible();
+  await expect(bankCard.getByText('00000000000',{exact:true})).toBeVisible();
+  await expect.poll(()=>bankCard.locator('img').evaluate((image:HTMLImageElement)=>image.naturalWidth)).toBeGreaterThan(0);
   await page.getByLabel('Nombre completo',{exact:true}).fill('CLIENTE DEMO FASE SEIS');
   await page.getByLabel('Teléfono con código de país').fill('+18095550100');
   await page.getByLabel('Correo electrónico',{exact:true}).fill('correo-invalido');await page.getByLabel('Referencia bancaria',{exact:true}).focus();
   await expect(page.getByText('Introduce un correo válido.')).toBeVisible();
   await page.getByLabel('Correo electrónico',{exact:true}).fill('fase6@example.invalid');
-  await page.getByLabel('Cuenta a la que transferiste').selectOption(bankId);
+  await page.getByLabel('Cuenta a la que transferiste').selectOption(publishedBankId);
   await page.getByLabel('Referencia bancaria',{exact:true}).fill('DEMO FASE SEIS');
   await page.getByLabel('Fecha y hora de la transferencia',{exact:true}).fill(new Date(Date.now()-4*3600000).toISOString().slice(0,16));
   await page.getByRole('checkbox').check();
@@ -49,6 +59,7 @@ test('etapa 6: Comprar, formulario único, recuperación y confirmación móvil/
   await page.locator('form.order-form').evaluate((form:any)=>{form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));});
   await page.waitForURL('**/orden/confirmacion');await expect(page.getByRole('heading',{name:'Orden recibida',exact:true})).toBeVisible();
   assert.equal(posts,1);assert.equal(await count(),baseline+1);
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM sorteos.payment_reports WHERE bank_account_id=$1',[publishedBankId])).rows[0].n,1);
   await expect(page.getByText('Pago pendiente de revisión',{exact:true})).toBeVisible();
   await expect(page.getByRole('list',{name:'Números asignados a la orden'}).locator('li')).toHaveCount(2);
   await expect(page.getByRole('link',{name:'Consultar mis boletos',exact:true}).last()).toBeVisible();

@@ -29,7 +29,7 @@ import { LotteryService } from './prizes/lottery.service';
 import { AdminSessionController } from './auth/admin-session.controller';
 import { CatalogService } from './catalog/catalog.service';
 import { MediaService } from './catalog/media.service';
-import { AdminRafflesController, PublicBankAccountsController, PublicRafflesController } from './catalog/catalog.controller';
+import { AdminBankAccountsController, AdminRafflesController, PublicBankAccountsController, PublicRafflesController } from './catalog/catalog.controller';
 
 @Module({})
 export class AppModule {
@@ -41,7 +41,7 @@ export class AppModule {
         skipIf: context => config.httpRateStore === 'postgres' && context.getClass() === HealthController && context.getHandler().name === 'health',
       }),
         MulterModule.register({limits:{fileSize:config.receiptMaxBytes,files:1,fields:9,parts:10,fieldNameSize:64,fieldSize:512}})],
-      controllers: [TicketLookupController,LotteryController,PrizesController,PublicBlessingsController,MediaController,OperationsController,HealthController,PublicRafflesController,PublicBankAccountsController,AdminRafflesController,CheckoutController,OrdersController,PaymentsController,AdminSessionController],
+      controllers: [TicketLookupController,LotteryController,PrizesController,PublicBlessingsController,MediaController,OperationsController,HealthController,PublicRafflesController,PublicBankAccountsController,AdminBankAccountsController,AdminRafflesController,CheckoutController,OrdersController,PaymentsController,AdminSessionController],
       providers: [
         { provide: APP_CONFIG, useValue: config }, DatabaseService,AdminGuard,CatalogService,MediaService,CheckoutService,
         { provide: ThrottlerStorage, inject: [DatabaseService], useFactory: (db:DatabaseService) =>

@@ -7,6 +7,7 @@ import { Alert, Button, Input } from "@/components/ui";
 import { ApiError } from "@/lib/api/errors";
 import { formatDate, formatMoney } from "@/lib/format";
 import { checkoutApi, type BankAccount, type Hold } from "./api";
+import { BankAccountCard } from "./bank-account";
 import { intentStorageKey, readIntent, remainingSeconds, saveIntent, type Intent } from "./persistence";
 import { OrderForm } from "@/features/orders/form";
 import { OrderSummary, rememberOrder } from "@/features/orders/confirmation";
@@ -198,7 +199,17 @@ export function CheckoutForm({ baseUrl, raffle, recoveryOnly = false, maxBytes =
         {active && <><div className={`reservation-timer ${nearExpiry ? "timer-warning" : ""}`} role="timer" aria-label="Tiempo restante de cupo temporal"><span>Tiempo restante</span><strong>{String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</strong></div><p>Vence: {formatDate(hold.expiresAt)} (Santo Domingo).</p></>}
         {nearExpiry && <Alert title="El cupo está por vencer" tone="error">No transfieras. Una transferencia puede tardar más que el tiempo restante.</Alert>}
         <div className="checkout-actions"><Button className="button-secondary" disabled={busy || orderLocked} onClick={refresh}>Actualizar estado</Button>{hold.status !== "CONSUMED" && <Button className="button-secondary" disabled={busy || orderLocked} onClick={release}>{active ? "Liberar cupo y cambiar cantidad" : "Volver a consultar cupo"}</Button>}</div>
-        {active && !nearExpiry && <div className="bank-preview"><h3>Cuentas publicadas</h3><p>Transfiere el total indicado a una cuenta publicada y adjunta el comprobante.</p>{bankError ? <p>No pudimos consultar las cuentas. Puedes actualizar el estado para volver a consultar; tu cupo conserva su vencimiento.</p> : banks === null ? <p role="status">Consultando cuentas publicadas…</p> : !banks.length ? <p>No hay cuentas bancarias publicadas. No realices transferencias.</p> : banks.map(bank => <dl className="bank-account" key={bank.id}><div><dt>Banco</dt><dd>{bank.bankName}</dd></div><div><dt>Tipo</dt><dd>{bank.accountType === "SAVINGS" ? "Ahorros" : bank.accountType === "CHECKING" ? "Corriente" : bank.accountType}</dd></div><div><dt>Cuenta publicada</dt><dd>{bank.accountDisplay}<Button type="button" className="button-secondary" onClick={() => { void copyAccount(bank); }}>Copiar cuenta de {bank.bankName}</Button></dd></div><div><dt>Titular</dt><dd>{bank.holderName}</dd></div><div><dt>Moneda</dt><dd>{bank.currency}</dd></div></dl>)}{copyStatus && <p role="status">{copyStatus}</p>}</div>}
+        {active && !nearExpiry && <div className="bank-preview">
+          <h3>Cuentas publicadas</h3>
+          <p>Transfiere el total indicado a una cuenta publicada y adjunta el comprobante.</p>
+          {bankError ? <p>No pudimos consultar las cuentas. Puedes actualizar el estado para volver a consultar; tu cupo conserva su vencimiento.</p> :
+            banks === null ? <p role="status">Consultando cuentas publicadas…</p> :
+            !banks.length ? <p>No hay cuentas bancarias publicadas. No realices transferencias.</p> :
+            <div className="bank-accounts">
+              {banks.map(bank => <BankAccountCard bank={bank} key={bank.id} onCopy={() => { void copyAccount(bank); }} />)}
+            </div>}
+          {copyStatus && <p role="status">{copyStatus}</p>}
+        </div>}
       </>}
     </section>}
     {hold && (hold.status !== "CONSUMED" || orderLocked) && (raffle.rulesVersion || intent?.rulesVersion) && <section className="checkout-panel order-panel"><OrderForm baseUrl={baseUrl} hold={hold} active={active} serverNowMs={Date.parse(hold.expiresAt) - seconds * 1000} banks={banks} rulesVersion={intent?.rulesVersion ?? raffle.rulesVersion!} rules={intent?.rules ?? raffle.rules ?? []} maxBytes={maxBytes} onLock={setOrderLocked} onSuccess={complete} /></section>}
