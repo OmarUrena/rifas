@@ -1,0 +1,23 @@
+[
+  {
+    "bankName": "Asociación Cibao",
+    "holderName": "Dicarly Bernal García",
+    "accountType": "SAVINGS",
+    "accountDisplay": "100320119773",
+    "holderDocument": "40213507854"
+  },
+  {
+    "bankName": "BHD",
+    "holderName": "Dicarly Bernal García",
+    "accountType": "SAVINGS",
+    "accountDisplay": "31895050012",
+    "holderDocument": "40213507854"
+  },
+  {
+    "bankName": "Banreservas",
+    "holderName": "Dicarly Bernal García",
+    "accountType": "SAVINGS",
+    "accountDisplay": "9609691676",
+    "holderDocument": "40213507854"
+  }
+]
